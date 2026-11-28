@@ -1,0 +1,160 @@
+/*
+ * Primitif bersama lintas permukaan (Section 11.6).
+ * Hanya memakai nilai dari tokens.css; tidak ada hex/px di luar file ini
+ * selain ukuran komponen yang memang diatur standar (tinggi, padding).
+ */
+
+/* ---------------------------------------------------------------- Tombol */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  background: var(--gray-100);
+  border-color: var(--gray-100);
+  color: var(--gray-400);
+  cursor: not-allowed;
+}
+
+.btn--primary { background: var(--color-primary); color: var(--gray-0); }
+.btn--primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+
+.btn--secondary {
+  background: var(--gray-0);
+  border-color: var(--color-border-strong);
+  color: var(--color-primary);
+}
+.btn--secondary:hover:not(:disabled) { background: var(--gray-50); }
+
+.btn--ghost { background: transparent; color: var(--color-primary); }
+.btn--ghost:hover:not(:disabled) { background: var(--gray-100); }
+
+.btn--danger { background: var(--danger-700); color: var(--gray-0); }
+.btn--danger:hover:not(:disabled) { background: var(--danger-700); filter: brightness(.92); }
+
+.btn--link {
+  background: transparent;
+  color: var(--color-primary);
+  height: auto;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.btn--sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn--lg { height: 48px; padding: 0 24px; font-size: 16px; }
+
+.btn--block { width: 100%; }
+
+/* ------------------------------------------------------------ Form dasar */
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--gray-0);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.textarea { height: auto; min-height: 96px; padding: 10px 12px; resize: vertical; }
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled { background: var(--gray-100); color: var(--gray-400); }
+
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] { border-color: var(--danger-700); }
+
+/* --------------------------------------------------------------- Dialog */
+
+.swal2-popup.dialog,
+.swal2-popup.toast {
+  font-family: var(--font-body);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  z-index: var(--z-toast);
+}
+
+.swal2-popup.dialog { max-width: calc(100vw - 32px); }
+
+.dialog__title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--color-text);
+}
+
+.dialog__text,
+.swal2-html-container.dialog__text {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-muted);
+  word-break: break-word;
+}
+
+.swal2-popup.toast {
+  width: 360px !important;
+  padding: 16px;
+  text-align: left;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border);
+}
+
+.swal2-popup.toast .swal2-title { font-size: 14px; font-weight: 600; }
+.swal2-popup.toast .swal2-html-container { font-size: 13px; margin: 4px 0 0; }
+
+.swal2-icon { border-color: currentColor; }
+.swal2-icon .swal2-icon-content { font-size: 24px; }
+
+.swal2-input.dialog__input {
+  height: 40px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.swal2-actions { gap: 8px; margin-top: 16px; }
+
+/* Tombol SweetAlert2 memakai kelas .btn; pastikan tidak tertimpa gaya bawaan */
+.swal2-styled { margin: 0 4px; }

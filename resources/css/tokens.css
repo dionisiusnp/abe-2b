@@ -1,0 +1,51 @@
+/* Design tokens — sumber tunggal nilai desain (Section 11.2). */
+:root {
+  /* Brand: navy (primary) dan maroon (aksen) */
+  --navy-50:#F1F4FA;  --navy-100:#E2E8F4; --navy-200:#C5D0E7; --navy-500:#3F5A94;
+  --navy-600:#2C4577; --navy-700:#1F2F5C; --navy-800:#16234A; --navy-900:#121C38;
+  --maroon-50:#FBF1F1; --maroon-100:#F4DADA; --maroon-600:#9B1C1C; --maroon-700:#800000;
+
+  /* Netral */
+  --gray-0:#FFFFFF;   --gray-50:#F7F8FA;  --gray-100:#EEF0F4; --gray-200:#E0E4EB;
+  --gray-300:#C8CED9; --gray-400:#8791A3; --gray-600:#525A6B; --gray-700:#3A4152;
+  --gray-900:#151A27;
+
+  /* Semantik (teks/ikon -700 di atas latar -50) */
+  --success-700:#146C43; --success-50:#E8F5EE;
+  --warning-700:#8A5300; --warning-50:#FFF3DC;
+  --danger-700:#B42318;  --danger-50:#FDECEA;
+  --info-700:#1D4F9F;    --info-50:#E7F0FD;
+
+  /* Peran: inilah yang dipakai komponen, bukan skala di atas */
+  --color-primary:#1F2F5C;        --color-primary-hover:#16234A;
+  --color-accent:#800000;
+  --color-bg:#FFFFFF;             --color-surface:#FFFFFF;     --color-surface-muted:#F7F8FA;
+  --color-text:#151A27;           --color-text-muted:#525A6B;
+  --color-border:#E0E4EB;         /* pembatas dekoratif: kartu, divider */
+  --color-border-strong:#8791A3;  /* batas input/kontrol: wajib terlihat (>= 3:1) */
+  --color-focus:#3F5A94;
+
+  /* Bentuk dan bayangan */
+  --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:9999px;
+  --shadow-sm:0 1px 2px rgba(21,26,39,.06);
+  --shadow-md:0 4px 12px rgba(21,26,39,.08);
+  --shadow-lg:0 12px 32px rgba(21,26,39,.12);
+
+  /* Tipografi */
+  --font-heading:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Motion */
+  --duration-fast:150ms; --duration-base:200ms; --ease-out:cubic-bezier(.2,.8,.2,1);
+
+  /* Layout */
+  --container-landing:1200px; --container-prose:720px; --container-form:720px;
+  --header-h-landing:72px; --header-h-landing-mobile:64px;
+  --topbar-h:56px; --sidebar-w:256px; --sidebar-w-collapsed:72px;
+  --help-size:48px; --help-offset:24px;
+
+  /* Urutan lapisan (z-index) */
+  --z-dropdown:10; --z-sticky:20; --z-help:30; --z-drawer:40; --z-modal:50; --z-toast:60;
+}
+
+@media (max-width: 767px) { :root { --help-offset:16px; } }

@@ -1,0 +1,74 @@
+<?php
+
+return [
+
+    'actions' => [
+        'save' => 'Save',
+        'save_changes' => 'Save Changes',
+        'cancel' => 'Cancel',
+        'delete' => 'Delete',
+        'confirm' => 'Continue',
+        'close' => 'Close',
+        'retry' => 'Try again',
+        'back' => 'Back',
+        'next' => 'Next',
+        'previous' => 'Previous',
+        'submit' => 'Submit',
+        'search' => 'Search',
+        'reset' => 'Reset',
+        'create' => 'Add',
+        'edit' => 'Edit',
+        'view' => 'View',
+        'refresh' => 'Refresh',
+        'export' => 'Export',
+        'send' => 'Send',
+        'approve' => 'Approve',
+        'select' => 'Select',
+        'logout' => 'Log out',
+    ],
+
+    'dialog' => [
+        'confirm_title' => 'Confirm',
+        'delete_title' => 'Delete :name?',
+        'delete_text' => 'Deleted data cannot be restored.',
+        'destructive_text' => 'This action cannot be undone.',
+        'type_to_confirm' => 'Type :name to continue.',
+        'mismatch' => 'The text you entered does not match.',
+        'required' => 'Confirmation is required before continuing.',
+        'processing' => 'Processing…',
+    ],
+
+    'toast' => [
+        'saved' => 'Changes saved.',
+        'created' => 'Data added.',
+        'deleted' => 'Data deleted.',
+        'sent' => 'Sent.',
+        'error' => 'Something went wrong. Please try again.',
+        'network_error' => 'Cannot reach the server. Check your connection and try again.',
+        'forbidden' => 'You do not have access to perform this action.',
+        'unauthorized' => 'Your session has ended. Please sign in again.',
+        'not_found' => 'Data not found.',
+        'too_many_requests' => 'Too many requests. Try again in a moment.',
+    ],
+
+    'errors' => [
+        'form_invalid' => 'Invalid data. Reload the page and try again.',
+        'page_title' => 'An error occurred',
+        'not_found_title' => 'Page not found',
+        'not_found_text' => 'The address you opened is not available.',
+        'forbidden_title' => 'Access denied',
+        'forbidden_text' => 'You do not have permission to open this page.',
+        'server_title' => 'Server trouble',
+        'server_text' => 'The service is having issues. Please try again later.',
+        'maintenance_title' => 'Service under maintenance',
+        'maintenance_text' => 'We are performing maintenance. Please come back shortly.',
+    ],
+
+    'states' => [
+        'loading' => 'Loading…',
+        'saving' => 'Saving…',
+        'no_results' => 'No results for these filters.',
+        'empty' => 'No data yet.',
+    ],
+
+];

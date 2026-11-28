@@ -17,6 +17,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Queue Runner
+    |--------------------------------------------------------------------------
+    |
+    | "scheduler" : cron cPanel memanggil schedule:run tiap menit, lalu
+    |               scheduler menjalankan queue:work --stop-when-empty
+    |               (shared hosting, tanpa daemon).
+    | "daemon"    : worker dijalankan terus-menerus oleh Supervisor (VPS).
+    |
+    | Hanya satu dari keduanya yang boleh aktif agar job tidak diproses dobel.
+    |
+    */
+
+    'runner' => env('QUEUE_RUNNER', 'scheduler'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Queue Connections
     |--------------------------------------------------------------------------
     |

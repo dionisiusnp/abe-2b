@@ -114,4 +114,31 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Superadmin Awal (dibaca SuperadminSeeder)
+    |--------------------------------------------------------------------------
+    |
+    | Password hanya dipakai saat pembuatan akun pertama. Seeder yang dijalankan
+    | ulang tidak pernah menimpa password yang sudah diganti pengguna.
+    |
+    */
+
+    'superadmin' => [
+        'email' => env('SUPERADMIN_EMAIL'),
+        'password' => env('SUPERADMIN_PASSWORD'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masa Berlaku Undangan Pengguna
+    |--------------------------------------------------------------------------
+    |
+    | Undangan kedaluwarsa setelah ini hari dan harus dikirim ulang oleh
+    | superadmin (Section 7).
+    |
+    */
+
+    'invitation_ttl_days' => 7,
+
 ];

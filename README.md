@@ -1,58 +1,283 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Diagnosis Masalah Cat di Lapangan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web internal untuk mencatat dan menangani kasus masalah cat di lapangan (rembes, jamur, mengelupas) milik **PT. Avia Avian, Tbk** (merek AVIA). Inspector mengisi checklist diagnosis lengkap dengan foto lokasi, admin teknis menyetujui rekomendasi sistem cat, lalu rekomendasi dikirim ke tukang sebagai PDF.
 
-## About Laravel
+> **Status build:** Fase 0 + Fase 1 + Fase 2 (`docs/plan.md`) selesai — modul diagnosis kasus berjalan: kasus multi-gejala + nomor WA tukang, foto via MediaLibrary (disk `public`), checklist baku per gejala (master seeded, kelola superadmin Fase 4), alur rekomendasi `draft → pending_approval → approved → sent` dengan gate approval di server, snapshot checklist + versi panduan pada saat pengajuan, ekspor PDF (dompdf) + tautan wa.me + tandai terkirim, audit log activitylog untuk perubahan status & ekspor, route `/panel/cases`, policy object-level, dan 61 test lulus (`php artisan test`), `i18n:check` bersih. Tampilan auth/panel masih default Breeze dan route `/` masih welcome bawaan — redesain di Fase 5. Lanjut Fase 3 setelah review. Baca `docs/plan.md` untuk daftar fase pengerjaan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Daftar Isi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [Apa yang Dilakukan Aplikasi](#apa-yang-dilakukan-aplikasi)
+- [Role Pengguna](#role-pengguna)
+- [Fitur Utama](#fitur-utama)
+- [Teknologi](#teknologi)
+- [Prasyarat](#prasyarat)
+- [Setup: Windows](#setup-windows)
+- [Setup: macOS](#setup-macos)
+- [Setup: Linux](#setup-linux)
+- [Menjalankan Aplikasi](#menjalankan-aplikasi)
+- [Perintah Berguna](#perintah-berguna)
+- [Struktur Dokumen](#struktur-dokumen)
+- [Catatan Rilis](#catatan-rilis)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Apa yang Dilakukan Aplikasi
 
-## Learning Laravel
+Alur inti aplikasi:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Inspector** di lapangan membuat kasus diagnosis: memilih lokasi, gejala (boleh lebih dari satu: rembes, jamur, mengelupas), mengisi checklist diagnosis, dan mengunggah foto kasus.
+2. Sistem menyimpan kasus sebagai **draft** atau **selesai** (checklist kosong tidak bisa disimpan sebagai selesai).
+3. **Admin teknis** meninjau kasus lalu menyetujui **rekomendasi sistem cat** yang dipilih dari panduan teknis tersimpan.
+4. Rekomendasi yang sudah disetujui di-**PDF**-kan dan dikirim ke tukang lewat tautan WhatsApp biasa (tanpa WhatsApp Business API), dicatat oleh staf.
+5. Setiap perubahan penting (persetujuan, perubahan status, ekspor) tercatat di **audit log**. Data bisnis memakai **soft delete** agar jejak audit tidak hilang.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Sifat penting:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Tanpa pendaftaran mandiri.** Semua akun dibuat atau diundang oleh superadmin. Pengguna menetapkan password sendiri dan menyetujui syarat pada login pertama.
+- **Tanpa monetisasi.** Tidak ada plan, invoice, donasi, atau payment gateway.
+- **Satu aplikasi (single).** Tidak ada konsep tenant.
+- **Opsi AI nonaktif secara default.** Lapisan tambahan membaca foto kasus lalu mengusulkan rekomendasi. Hasil AI selalu berstatus draf dan wajib disetujui admin sebelum dipakai. Jika AI nonaktif atau gagal, fitur inti (checklist manual) tetap berfungsi penuh.
 
-## Agentic Development
+## Role Pengguna
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Role | Deskripsi |
+|---|---|
+| `superadmin` | Kelola akun, settings global, integrasi LLM, audit log, maintenance. Akun pertama dibuat oleh seeder. |
+| `member` | Role dasar, permission minimal `diagnoses.view`. |
+| `inspector` | Mengisi checklist dan foto dari lapangan. |
+| `admin_teknis` | Menyetujui rekomendasi sebelum dikirim ke tukang. |
+
+Permission modul: `diagnoses.view`, `diagnoses.manage`, `diagnoses.approve`.
+
+## Fitur Utama
+
+Rencana fitur lengkap ada di `docs/plan.md` (Fase 0–8):
+
+- Checklist diagnosis multi-pilihan (gejala ganda didukung).
+- Unggah foto kasus dan catatan lokasi (Spatie MediaLibrary, disk `public`).
+- Panduan teknis (`PaintGuideline`) berversi — rekomendasi lama menyimpan snapshot versi panduan yang dipakai saat itu.
+- Approval gate: rekomendasi belum disetujui = tombol kirim nonaktif **dan** ditolak di server.
+- Generate PDF rekomendasi, dikirim via tautan WhatsApp.
+- Pengaturan superadmin: branding, integrasi LLM, manajemen user (undang/reset/nonaktifkan), bahasa, zona waktu, SMTP, audit log viewer, maintenance mode.
+- Dua bahasa: `id` (default) dan `en`.
+- Landing page publik + halaman auth, tanpa section pricing/donasi.
+
+## Teknologi
+
+- **Backend:** PHP ^8.3, Laravel ^13.17
+- **Database:** MySQL/MariaDB (`utf8mb4_unicode_ci`) — keputusan baku project, berlaku untuk lokal maupun produksi
+- **Auth:** Laravel Breeze (blade) — terpasang (Fase 0); tampilan masih default, redesain di Fase 5
+- **Role:** Spatie Laravel Permission — terpasang (Fase 0); seeder role/permission + superadmin selesai (Fase 1)
+- **Media:** Spatie MediaLibrary — terpasang (Fase 0); dipakai untuk foto kasus (Fase 2)
+- **Audit:** Spatie Activitylog — terpasang (Fase 0); mencatat perubahan status rekomendasi + ekspor PDF (Fase 2)
+- **PDF:** barryvdh/laravel-dompdf — ekspor rekomendasi (Fase 2)
+- **Dialog:** SweetAlert2 (dibundel via Vite, bukan CDN) — terpasang lewat `resources/js/lib/dialog.js`
+- **Frontend:** Vite 8, Tailwind CSS 3 (jalur scaffold Breeze), Laravel Vite Plugin, design tokens di `resources/css/tokens.css`
+- **Queue:** driver `database`, dijalankan lewat scheduler (`QUEUE_RUNNER=scheduler`)
+- **Target hosting:** shared hosting (cPanel), build aset dilakukan di komputer lokal
+
+## Prasyarat
+
+Untuk ketiga sistem operasi:
+
+| Komponen | Versi | Cek |
+|---|---|---|
+| PHP | 8.3+ | `php -v` |
+| Composer | 2.x | `composer -V` |
+| Node.js | 26 (dikunci di `.nvmrc`) | `node -v` |
+| npm | ikut Node | `npm -v` |
+| MySQL atau MariaDB | 8.x / 10.4+ | `mysql --version` |
+
+Ekstensi PHP wajib aktif: `bcmath`, `ctype`, `curl`, `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`, `intl`.
+
+Cek cepat seluruh ekstensi (jalankan di folder proyek setelah `composer install`):
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php -m | grep -Ei "bcmath|ctype|curl|fileinfo|gd|mbstring|openssl|pdo_mysql|tokenizer|xml|zip|intl"
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Setup Windows
 
-## Contributing
+1. **PHP + Composer + MySQL via Laragon** (dipakai untuk pengembangan proyek ini):
+   - Unduh dan pasang [Laragon](https://laragon.org/) (sudah membundel PHP, Composer, dan MySQL).
+   - Buka Laragon, klik **Start All**.
+   - Pastikan versi PHP di Laragon 8.3+: **Menu → PHP → Version**, lalu `php -v` di terminal.
+2. **Alternatif tanpa Laragon:** pasang [PHP for Windows](https://windows.php.net/download/), [Composer](https://getcomposer.org/download/), dan [MySQL Installer](https://dev.mysql.com/downloads/installer/) secara terpisah.
+3. **Node.js:** pasang [LTS dari nodejs.org](https://nodejs.org/) (Installer, sudah membundel npm).
+4. Buka **PowerShell** lalu cek:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```powershell
+   php -v
+   composer -V
+   node -v
+   mysql --version
+   ```
 
-## Code of Conduct
+5. Buat database (MySQL default Laragon: user `root`, tanpa password):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```powershell
+   mysql -u root -e "CREATE DATABASE abe_2b CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
 
-## Security Vulnerabilities
+6. Lanjut ke [Menjalankan Aplikasi](#menjalankan-aplikasi).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Setup macOS
 
-## License
+1. **Homebrew** (kalau belum ada):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+2. **PHP, Composer, MySQL, Node:**
+
+   ```bash
+   brew install php composer mysql node
+   ```
+
+3. **Nyalakan MySQL** (otomatis start saat login):
+
+   ```bash
+   brew services start mysql
+   ```
+
+4. **Cek versi:** `php -v` (8.3+), `composer -V`, `node -v`, `mysql --version`.
+
+5. **Buat database:**
+
+   ```bash
+   mysql -u root -e "CREATE DATABASE abe_2b CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
+
+   MySQL Homebrew default belum punya password root. Kalau sudah diset: `mysql -u root -p`.
+
+6. Lanjut ke [Menjalankan Aplikasi](#menjalankan-aplikasi).
+
+## Setup Linux
+
+Contoh untuk **Debian/Ubuntu** (24.04 menyediakan `php8.3`; untuk versi lain sesuaikan nomor paketnya):
+
+```bash
+sudo apt update
+sudo apt install -y php8.3-cli php8.3-mysql php8.3-xml php8.3-mbstring \
+  php8.3-curl php8.3-gd php8.3-zip php8.3-bcmath php8.3-intl php8.3-sqlite3 \
+  mysql-server unzip
+```
+
+**Composer** (pasang via installer resmi, versi apt sering terlalu lama):
+
+```bash
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+rm composer-setup.php
+```
+
+**Node.js** (via NodeSource LTS):
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+**Nyalakan MySQL dan buat database:**
+
+```bash
+sudo systemctl enable --now mysql
+sudo mysql -e "CREATE DATABASE abe_2b CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'isi_password_anda';"
+```
+
+Catat password root tersebut untuk diisi di `.env`.
+
+Distro lain (Fedora/Arch): paket setara `php php-mysqlnd php-xml php-mbstring php-curl php-gd php-bcmath php-intl composer nodejs mysql-server`. Selalu cek `php -v` ≥ 8.3 dan `php -m` memuat seluruh ekstensi wajib.
+
+Lanjut ke [Menjalankan Aplikasi](#menjalankan-aplikasi).
+
+## Menjalankan Aplikasi
+
+Semua perintah di bawah dijalankan dari **root folder proyek**.
+
+### 1. Install dependensi
+
+```bash
+composer install
+npm install
+```
+
+### 2. Buat dan konfigurasi `.env`
+
+```bash
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+php artisan key:generate
+```
+
+`.env.example` sudah lengkap (MySQL, `APP_LOCALE=id`, versi, legal, SLA, `SUPERADMIN_*`) — tinggal salin lalu sesuaikan `DB_*` dengan MySQL lokal kamu:
+
+```env
+APP_NAME="Diagnosis Masalah Cat di Lapangan"
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=abe_2b
+DB_USERNAME=root
+DB_PASSWORD=            # Linux: isi password root yang dibuat di Setup
+```
+
+### 3. Migrasi database
+
+> `APP_TIMEZONE=UTC`, `DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta`, dan seluruh variabel legal/SLA sudah dibaca lewat `config/app.php` dan `config/legal.php` (nilai default mengikuti `.env.example`).
+
+```bash
+php artisan migrate
+```
+
+Seeder superadmin (`SuperadminSeeder`, membaca `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD`), seeder role/permission, seeder checklist baku, dan seeder panduan teknis sudah ada — dijalankan otomatis lewat `php artisan migrate --seed` dan idempoten (aman dijalankan ulang).
+
+### 4. Build aset frontend
+
+```bash
+npm run build
+```
+
+Untuk pengembangan dengan reload otomatis, pakai `npm run dev` di terminal terpisah.
+
+### 5. Jalankan server
+
+```bash
+php artisan serve
+```
+
+Buka <http://localhost:8000>.
+
+Atau satu perintah (serve + queue worker + log tail): `composer dev`.
+
+## Perintah Berguna
+
+| Perintah | Fungsi |
+|---|---|
+| `composer setup` | Setup awal sekali jalan: install, salin `.env`, `key:generate`, `migrate`, `npm install`, `npm run build` |
+| `composer dev` | `php artisan dev` — server + queue worker + log |
+| `composer test` | Jalankan test PHPUnit |
+| `php artisan migrate` | Jalankan migrasi |
+| `php artisan test` | Jalankan test |
+| `php artisan i18n:check` | Cek paritas kunci bahasa `id`/`en`, berkas panduan, dan view legal |
+| `php artisan queue:work --stop-when-empty` | Proses satu batch antrian (otomatis dipicu scheduler) |
+| `php artisan schedule:run` | Jalankan scheduler (di produksi dipanggil cron tiap menit) |
+| `php artisan storage:link` | Buat symlink storage publik (wajib untuk foto kasus — sudah dijalankan lokal) |
+
+## Struktur Dokumen
+
+| File | Isi |
+|---|---|
+| `docs/overview.md` | Daftar 46 ide aplikasi per industri dari 23 perusahaan mitra CASC |
+| `docs/plan.md` | Rencana build aplikasi ini per fase (Fase 0–8), termasuk positive/negative/edge case |
+| `docs/project_standard.md` | Standar proyek Aliria Tech (Section 1–14 = core framework) + **Section 15** = keputusan khusus aplikasi ini |
+| `AGENTS.md` / `CLAUDE.md` | Panduan untuk coding agent |
+
+## Catatan Rilis
+
+- **Belum boleh dipublikasikan** sebelum tinjauan legal oleh pihak berwenang selesai (blocker di `docs/plan.md` Fase 8).
+- `SUPPORT_EMAIL` dan `LEGAL_ENTITY_NAME` masih "belum ditentukan" — wajib dikonfirmasi ke PT. Avia Avian sebelum rilis.
+- Checklist pra-deploy shared hosting lengkap di `docs/plan.md` Fase 8.
+- Instruksi setup per-OS di README ini **belum diverifikasi** lintas OS (sesuai catatan `project_standard.md` Section 10.4). Laporkan kendala saat mencobanya.

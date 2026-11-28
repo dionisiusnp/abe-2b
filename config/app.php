@@ -65,7 +65,20 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Waktu disimpan dalam UTC (app.timezone) dan hanya ditampilkan dalam
+    | zona ini bila pengguna belum memilih zona sendiri. Penyimpanan tidak
+    | pernah memakai zona tampilan.
+    |
+    */
+
+    'display_timezone' => env('DEFAULT_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,11 +91,23 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'id'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'id_ID'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Dibaca oleh helper app_version() untuk footer dan halaman panduan.
+    | Nilai tidak valid jatuh ke 0.0.0 dengan satu entri log.
+    |
+    */
+
+    'version' => env('APP_VERSION', '0.0.0'),
 
     /*
     |--------------------------------------------------------------------------
