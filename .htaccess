@@ -1,0 +1,36 @@
+# Lapisan pengaman bila document root domain TIDAK diarahkan ke public/.
+#
+# Setelan yang benar tetap: document root domain menunjuk ke folder `public/`
+# di cPanel. Berkas ini hanya mencegah kebocoran berkas saat setelan itu
+# terlewat, misalnya karena aplikasi di-upload ke `public_html` apa adanya.
+#
+# Cara kerja: semua permintaan diteruskan ke `public/`, sementara berkas
+# rahasia (`.env`, `storage/`, `vendor/`, `database/`, `tests/`) ditolak
+# lebih dulu. Bila document root sudah benar, berkas ini tidak pernah dibaca.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Tolak berkas dan folder yang tidak boleh diakses dari web.
+    RewriteRule ^\.env(\..*)?$ - [F,L]
+    RewriteRule ^\.git(/|$) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|lang|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|phpunit.*\.xml|artisan|\.htaccess\.example)$ - [F,L]
+
+    # Aset publik yang diminta langsung dari root.
+    RewriteCond %{REQUEST_URI} ^/(build|fonts|storage)/ [NC]
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Sisanya masuk ke front controller Laravel.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php [L]
+</IfModule>
+
+# Bila mod_rewrite tidak aktif, jangan pernah menampilkan daftar isi folder.
+Options -Indexes
+
+# Jangan sajikan berkas tersembunyi (titik di awal nama).
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

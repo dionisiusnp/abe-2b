@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\Settings;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,9 +25,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->registerCspNonceDirective();
         $this->applyBranding();
         $this->applyMail();
         $this->applySession();
+    }
+
+    /**
+     * `@cspNonce` mencetak atribut `nonce="..."` untuk script inline di
+     * layout. Nilainya dibuat middleware SecurityHeaders; di luar konteks
+     * request web (mis. email atau PDF) direktif ini mencetak kosong.
+     */
+    private function registerCspNonceDirective(): void
+    {
+        Blade::directive('cspNonce', function (): string {
+            return '<?php echo ($cspNonce = request()->attributes->get(\'csp_nonce\')) ? \'nonce="\'.e($cspNonce).\'"\' : \'\'; ?>';
+        });
     }
 
     private function applyBranding(): void

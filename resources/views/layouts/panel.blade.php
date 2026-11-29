@@ -13,7 +13,7 @@
         <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-        <script>
+        <script @cspNonce>
             window.i18n = { ui: @json(__('ui')), timezone: @json(config('app.display_timezone')), locale: @json(app()->getLocale()) };
         </script>
 

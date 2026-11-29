@@ -17,4 +17,9 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    server: {
+        // IPv4 dipakai agar origin dev server tidak berupa literal IPv6,
+        // yang tidak diterima Content-Security-Policy (SecurityHeaders).
+        host: '127.0.0.1',
+    },
 });

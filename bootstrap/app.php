@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureFirstLoginComplete;
 use App\Http\Middleware\EnsureNotInMaintenance;
 use App\Http\Middleware\RequireConfirmation;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureNotInMaintenance::class,
             EnsureAccountIsActive::class,
             EnsureFirstLoginComplete::class,
+        ], prepend: [
+            // Header keamanan dipasang paling luar supaya respons redirect,
+            // 403, dan halaman galat ikut terlindungi.
+            SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

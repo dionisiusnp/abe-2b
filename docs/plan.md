@@ -129,20 +129,29 @@ Model: `DiagnosisCase` (lokasi, jenis gejala — rembes/jamur/mengelupas, bisa l
 
 Checklist wajib sebelum publikasi (shared hosting Niagahoster):
 
-- [ ] Document root ke `public/`; `.env` dan `storage/` tidak bisa diakses dari web (cek `/.env` dan `/storage/logs/laravel.log` → 403/404).
-- [ ] PHP 8.3+ di cPanel dengan ekstensi: bcmath, ctype, curl, fileinfo, gd/imagick, mbstring, openssl, pdo_mysql, tokenizer, xml, zip, intl.
-- [ ] `APP_DEBUG=false`, `APP_ENV=production`, `APP_KEY` dicadangkan di luar repo.
-- [ ] `LOG_CHANNEL=daily` dengan masa simpan.
-- [ ] `storage:link` jalan + permission `storage`/`bootstrap/cache` 755.
-- [ ] Cron cPanel: `* * * * * php artisan schedule:run`.
-- [ ] `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD` unik per deployment, API key/kredensial tidak di-commit.
-- [ ] SSL aktif sebelum publish.
-- [ ] Font WOFF2 ada di `public/fonts/`; `npm run build` lokal, `public/build` ikut upload (termasuk `manifest.json`).
-- [ ] Seeder produksi sekali, idempoten; password superadmin diganti di login pertama.
-- [ ] `lang:publish` sudah jalan, `i18n:check` bersih.
-- [ ] `APP_TIMEZONE=UTC`, `DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta`, data uji dicek tampil benar untuk WIB/WITA.
-- [ ] `/terms`, `/privacy`, `/sla` terbuka tanpa login, **sudah ditinjau pihak berwenang** — Section 15 mencatat tinjauan legal **belum dilakukan**, jadi project **belum boleh dipublikasikan** sampai ini selesai.
-- [ ] `SUPPORT_EMAIL` dan `LEGAL_ENTITY_NAME` masih "belum ditentukan" di Section 15 — wajib dikonfirmasi PT. Avia Avian sebelum rilis.
+Legenda: `[x]` sudah disiapkan dan diverifikasi di repo, `[~]` sudah disiapkan tetapi **wajib diverifikasi ulang di server**, `[ ]` masih terbuka. Perintah `php artisan deploy:check --production` memeriksa hampir semua butir di bawah secara otomatis; langkah manualnya ada di `docs/deployment.md`.
+
+- [x] Document root ke `public/`; `.env` dan `storage/` tidak bisa diakses dari web (cek `/.env` dan `/storage/logs/laravel.log` → 403/404). — Lokal terverifikasi 404/403; `.htaccess` root ditambahkan sebagai lapisan kedua bila document root salah setelan.
+- [~] PHP 8.3+ di cPanel dengan ekstensi: bcmath, ctype, curl, fileinfo, gd/imagick, mbstring, openssl, pdo_mysql, tokenizer, xml, zip, intl. — `deploy:check` melaporkan ekstensi yang belum aktif; di mesin pengembang `zip` masih dikomentari di `php.ini` lokal, wajib diaktifkan di cPanel.
+- [x] `APP_DEBUG=false`, `APP_ENV=production`, `APP_KEY` dicadangkan di luar repo. — Template `.env.production.example`; `deploy:check --production` gagal bila `APP_DEBUG` masih true.
+- [x] `LOG_CHANNEL=daily` dengan masa simpan. — `daily` + `LOG_DAILY_DAYS=14`.
+- [x] `storage:link` jalan + permission `storage`/`bootstrap/cache` 755. — Sudah jalan lokal; `deploy:check` memeriksa symlink dan folder yang dapat ditulis.
+- [ ] Cron cPanel: `* * * * * php artisan schedule:run`. — **Belum bisa diuji dari lokal**; langkahnya di `docs/deployment.md` §2.6.
+- [x] `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD` unik per deployment, API key/kredensial tidak di-commit. — `.env` di `.gitignore`; `deploy:check` menolak kata sandi contoh di mode produksi.
+- [ ] SSL aktif sebelum publish. — **Belum bisa diuji dari lokal**; HSTS otomatis dikirim saat request HTTPS.
+- [x] Font WOFF2 ada di `public/fonts/`; `npm run build` lokal, `public/build` ikut upload (termasuk `manifest.json`). — `deploy:check` memeriksa manifest, font, dan bundel SweetAlert2/Alpine.
+- [x] Seeder produksi sekali, idempoten; password superadmin diganti di login pertama. — Diuji 2x di Fase 7 (`SeederIdempotencyTest`).
+- [x] `lang:publish` sudah jalan, `i18n:check` bersih. — 998 kunci `id`/`en`, 10 panduan, 3 view legal.
+- [x] `APP_TIMEZONE=UTC`, `DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta`, data uji dicek tampil benar untuk WIB/WITA. — `deploy:check` memeriksa keduanya; tampilan waktu diuji di Fase 7.
+- [ ] `/terms`, `/privacy`, `/sla` terbuka tanpa login, **sudah ditinjau pihak berwenang** — Section 15 mencatat tinjauan legal **belum dilakukan**, jadi project **belum boleh dipublikasikan** sampai ini selesai. — Halaman sudah terbuka; tinjauan legal tetap blocker.
+- [ ] `SUPPORT_EMAIL` dan `LEGAL_ENTITY_NAME` masih "belum ditentukan" di Section 15 — wajib dikonfirmasi PT. Avia Avian sebelum rilis. — `deploy:check` menandai nilai kosong sebagai kegagalan.
+
+Tambahan hardening yang dikerjakan di fase ini (tidak ada di daftar asli, tetapi masuk Section 7 `project_standard.md`):
+
+- [x] Header keamanan untuk semua respons web: CSP ber-nonce (Alpine butuh `'unsafe-eval'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS saat HTTPS, `X-Powered-By` dihapus. Diuji di `SecurityHeadersTest`.
+- [x] Perintah preflight `php artisan deploy:check [--production]`.
+- [x] Dokumen langkah deploy cPanel: `docs/deployment.md`.
+- [x] Uji `config:cache` + `route:cache` + `view:cache` berhasil, lalu `optimize:clear`.
 
 ---
 
