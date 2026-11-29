@@ -108,6 +108,43 @@ class DiagnosisCaseTest extends TestCase
         $this->assertSame(0, DiagnosisCase::count());
     }
 
+    public function test_inspector_sees_an_editable_checklist_before_any_recommendation(): void
+    {
+        $case = $this->makeCase();
+
+        $response = $this->actingAs($this->inspector)->get(route('cases.show', $case));
+
+        $response->assertOk();
+        // Regresi: view memakai ability `manage`, bukan `update`.
+        $this->assertStringNotContainsString('disabled', (string) $response->getContent());
+        $response->assertSee('name="answers['.$case->checklistItems()->first()->id.']"', false);
+    }
+
+    public function test_member_sees_a_read_only_checklist(): void
+    {
+        $case = $this->makeCase();
+
+        $this->actingAs($this->member)
+            ->get(route('cases.show', $case))
+            ->assertOk()
+            ->assertSee('disabled', false);
+    }
+
+    public function test_form_only_renders_errors_for_fields_that_failed(): void
+    {
+        $response = $this->actingAs($this->inspector)
+            ->from(route('cases.create'))
+            ->followingRedirects()
+            ->post(route('cases.store'), ['location' => '', 'symptoms' => []]);
+
+        $html = (string) $response->getContent();
+
+        // Field opsional yang lolos validasi tidak boleh merender ikon error kosong.
+        $this->assertStringNotContainsString('id="field-contractor-phone-error"', $html);
+        $this->assertStringContainsString('id="field-location-error"', $html);
+        $this->assertSame(2, substr_count($html, 'class="field__error"'));
+    }
+
     public function test_search_by_location(): void
     {
         $this->makeCase(['location' => 'Gudang Timur']);

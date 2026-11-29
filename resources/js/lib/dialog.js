@@ -55,7 +55,7 @@ function runNextToast() {
     }
 
     const job = toastQueue.shift();
-    const persistent = job.options.type === 'error' || job.options.persistent === true;
+    const persistent = job.type === 'error' || job.persistent === true;
     const timer = persistent ? undefined : 5000;
 
     activeToast = { error: persistent };
@@ -68,24 +68,24 @@ function runNextToast() {
         timer,
         timerProgressBar: timer !== undefined,
         showConfirmButton: persistent,
-        confirmButtonText: job.options.confirmText ?? t('ui.actions.close'),
+        confirmButtonText: job.confirmText ?? t('ui.actions.close'),
         customClass: {
             popup: 'toast',
             title: 'toast__title',
             htmlContainer: 'toast__text',
             confirmButton: 'btn btn--secondary btn--sm',
         },
-        icon: job.options.type,
-        title: job.options.title,
-        text: job.options.text,
-        didOpen: job.options.onOpen,
+        icon: job.type,
+        title: job.title,
+        text: job.text,
+        didOpen: job.onOpen,
         didClose: () => {
             activeToast = null;
             runNextToast();
         },
     }).then((result) => {
-        if (result.isConfirmed && job.options.onConfirm) {
-            job.options.onConfirm();
+        if (result.isConfirmed && job.onConfirm) {
+            job.onConfirm();
         }
     });
 }
@@ -135,6 +135,7 @@ export function confirmAction({
         title,
         text,
         icon: danger ? 'warning' : 'question',
+        showCancelButton: true,
         confirmButtonText: confirmText ?? t('ui.actions.confirm'),
         cancelButtonText: t('ui.actions.cancel'),
         focusCancel: danger,
@@ -175,6 +176,7 @@ export function promptText({
         input: 'text',
         inputValue,
         inputPlaceholder,
+        showCancelButton: true,
         confirmButtonText: confirmText ?? t('ui.actions.save'),
         cancelButtonText: t('ui.actions.cancel'),
         focusCancel: true,

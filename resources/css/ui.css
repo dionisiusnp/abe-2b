@@ -149,8 +149,17 @@
   border: 1px solid var(--color-border);
 }
 
-.swal2-popup.toast .swal2-title { font-size: 14px; font-weight: 600; }
-.swal2-popup.toast .swal2-html-container { font-size: 13px; margin: 4px 0 0; }
+.swal2-popup.toast .swal2-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.swal2-popup.toast .swal2-html-container {
+  font-size: 13px;
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
 
 .swal2-icon { border-color: currentColor; }
 .swal2-icon .swal2-icon-content { font-size: 24px; }

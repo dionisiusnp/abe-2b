@@ -34,6 +34,16 @@ class DiagnosisCasePolicy
         return $user->can('diagnoses.manage');
     }
 
+    /**
+     * Boleh mengubah isi kasus (checklist dan foto). Dipakai view untuk
+     * menentukan apakah kontrol checklist diaktifkan; otorisasi sebenarnya
+     * tetap di `saveChecklist`/`managePhotos`.
+     */
+    public function manage(User $user, DiagnosisCase $case): bool
+    {
+        return $this->update($user, $case);
+    }
+
     /** Simpan jawaban checklist — terkunci saat rekomendasi diajukan. */
     public function saveChecklist(User $user, DiagnosisCase $case): bool
     {

@@ -24,7 +24,11 @@
     // bantuan, dan pesan error tepat di bawah kontrol. Tidak ada markup error
     // buatan sendiri di view mana pun.
     $id = $attributes->get('id') ?? 'field-'.Str::slug($name, '-');
-    $message = $errors->getBag($bag)->first($name);
+    // `MessageBag::first()` mengembalikan string kosong (bukan null) untuk field
+    // tanpa error, jadi hasilnya dinormalkan dulu supaya blok error kosong
+    // tidak ikut dirender.
+    $message = (string) $errors->getBag($bag)->first($name);
+    $message = $message === '' ? null : $message;
     $describedBy = [];
 
     if ($hint !== null && ! $inline) {
