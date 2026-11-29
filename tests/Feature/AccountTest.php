@@ -204,7 +204,7 @@ class AccountTest extends TestCase
         $this->enableTwoFactor();
 
         $this->actingAs($this->user)
-            ->delete(route('account.two-factor.disable'), ['password' => 'password'])
+            ->delete(route('account.two-factor.disable'), ['password' => 'password', '_confirmed' => '1'])
             ->assertSessionHasNoErrors();
 
         $user = $this->user->fresh();

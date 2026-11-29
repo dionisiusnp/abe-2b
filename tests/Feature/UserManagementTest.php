@@ -94,7 +94,7 @@ class UserManagementTest extends TestCase
         ]);
 
         $this->actingAs($this->superadmin)
-            ->post(route('users.toggle', $this->member))
+            ->post(route('users.toggle', $this->member), ['_confirmed' => '1'])
             ->assertSessionHasNoErrors();
 
         $this->assertFalse($this->member->fresh()->is_active);
@@ -125,7 +125,7 @@ class UserManagementTest extends TestCase
         $this->member->forceFill(['is_active' => false])->save();
 
         $this->actingAs($this->superadmin)
-            ->post(route('users.toggle', $this->member))
+            ->post(route('users.toggle', $this->member), ['_confirmed' => '1'])
             ->assertSessionHasNoErrors();
 
         $this->assertTrue($this->member->fresh()->is_active);
@@ -143,7 +143,7 @@ class UserManagementTest extends TestCase
     public function test_superadmin_cannot_deactivate_self(): void
     {
         $this->actingAs($this->superadmin)
-            ->post(route('users.toggle', $this->superadmin))
+            ->post(route('users.toggle', $this->superadmin), ['_confirmed' => '1'])
             ->assertSessionHasErrors('user');
 
         $this->assertTrue($this->superadmin->fresh()->is_active);
@@ -181,13 +181,13 @@ class UserManagementTest extends TestCase
     public function test_last_superadmin_cannot_be_deleted(): void
     {
         $this->actingAs($this->superadmin)
-            ->delete(route('users.destroy', $this->superadmin))
+            ->delete(route('users.destroy', $this->superadmin), ['_confirmed' => '1'])
             ->assertForbidden();
 
         $this->assertNotNull($this->superadmin->fresh());
 
         $this->actingAs($this->superadmin)
-            ->delete(route('profile.destroy'), ['password' => 'password'])
+            ->delete(route('profile.destroy'), ['password' => 'password', '_confirmed' => '1'])
             ->assertSessionHasErrorsIn('userDeletion', 'password');
 
         $this->assertNotNull($this->superadmin->fresh());
@@ -196,7 +196,7 @@ class UserManagementTest extends TestCase
     public function test_superadmin_can_delete_another_user(): void
     {
         $this->actingAs($this->superadmin)
-            ->delete(route('users.destroy', $this->member))
+            ->delete(route('users.destroy', $this->member), ['_confirmed' => '1'])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('users.index'));
 
@@ -206,7 +206,7 @@ class UserManagementTest extends TestCase
     public function test_password_reset_shows_temporary_password_once(): void
     {
         $this->actingAs($this->superadmin)
-            ->post(route('users.reset-password', $this->member))
+            ->post(route('users.reset-password', $this->member), ['_confirmed' => '1'])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('temporary_password');
 
@@ -240,7 +240,7 @@ class UserManagementTest extends TestCase
         ]);
 
         $this->actingAs($this->superadmin)
-            ->post(route('users.resend', $pending))
+            ->post(route('users.resend', $pending), ['_confirmed' => '1'])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('users.index'));
 
@@ -254,7 +254,7 @@ class UserManagementTest extends TestCase
     public function test_resend_without_pending_invitation_reports_error(): void
     {
         $this->actingAs($this->superadmin)
-            ->post(route('users.resend', $this->member))
+            ->post(route('users.resend', $this->member), ['_confirmed' => '1'])
             ->assertSessionHasErrors('user');
     }
 
@@ -269,7 +269,7 @@ class UserManagementTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($this->member)
-            ->delete(route('users.destroy', $this->superadmin))
+            ->delete(route('users.destroy', $this->superadmin), ['_confirmed' => '1'])
             ->assertForbidden();
     }
 }

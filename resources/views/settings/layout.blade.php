@@ -1,21 +1,19 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            @yield('heading')
-        </h2>
-    </x-slot>
+@extends('layouts.panel')
 
-    <div class="py-12">
-        <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-            <div class="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
-                @include('settings.partials.tabs')
+@php
+    $settingsHeading = View::yieldContent('heading');
+@endphp
 
-                <div class="space-y-6 min-w-0">
-                    @include('settings.partials.flash')
+@section('breadcrumb', $settingsHeading)
 
-                    @yield('settings-content')
-                </div>
-            </div>
+@section('content')
+    <x-panel.page-header :title="$settingsHeading" />
+
+    <div class="settings-layout">
+        @include('settings.partials.tabs')
+
+        <div class="stack">
+            @yield('settings-content')
         </div>
     </div>
-</x-app-layout>
+@endsection

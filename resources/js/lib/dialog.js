@@ -55,9 +55,10 @@ function runNextToast() {
     }
 
     const job = toastQueue.shift();
-    const timer = job.options.type === 'error' ? undefined : 5000;
+    const persistent = job.options.type === 'error' || job.options.persistent === true;
+    const timer = persistent ? undefined : 5000;
 
-    activeToast = { error: job.options.type === 'error' };
+    activeToast = { error: persistent };
 
     Swal.fire({
         ...baseOptions(),
@@ -66,7 +67,7 @@ function runNextToast() {
         toast: true,
         timer,
         timerProgressBar: timer !== undefined,
-        showConfirmButton: job.options.type === 'error',
+        showConfirmButton: persistent,
         confirmButtonText: job.options.confirmText ?? t('ui.actions.close'),
         customClass: {
             popup: 'toast',
@@ -196,13 +197,14 @@ export function promptText({
 /**
  * Toast sukses/ info (tertutup otomatis) atau error (bertahan sampai ditutup).
  */
-export function toast({ type = 'success', title, text, confirmText, onConfirm } = {}) {
+export function toast({ type = 'success', title, text, confirmText, persistent = false, onConfirm } = {}) {
     return new Promise((resolve) => {
         enqueueToast({
             type,
             title,
             text,
             confirmText,
+            persistent,
             onConfirm: () => {
                 if (onConfirm) {
                     onConfirm();
@@ -284,6 +286,7 @@ function bindConfirmForms(root = document) {
                     form.dataset.confirmTitle ??
                     t('ui.dialog.confirm_title'),
                 text: form.dataset.confirmText ?? t('ui.dialog.destructive_text'),
+                confirmText: form.dataset.confirmLabel || undefined,
                 danger: form.dataset.confirmDanger === '1',
                 requireTyped: form.dataset.confirmTyped ?? null,
             }).then((approved) => {
@@ -344,14 +347,51 @@ function bindPendingForms(root = document) {
     });
 }
 
+/**
+ * Flash server menjadi toast (Section 11.6.A). Payload JSON dikirim satu kali
+ * oleh `<x-panel.flash>`; tidak ada string tampilan di sini.
+ */
+function bindServerFlashes(root = document) {
+    root.querySelectorAll('[data-flash-payload]').forEach((node) => {
+        if (node.dataset.flashBound === '1') {
+            return;
+        }
+        node.dataset.flashBound = '1';
+
+        let payload = [];
+
+        try {
+            payload = JSON.parse(node.dataset.flashPayload ?? '[]');
+        } catch {
+            payload = [];
+        }
+
+        if (!Array.isArray(payload)) {
+            return;
+        }
+
+        payload.forEach((flash) => {
+            toast({
+                type: flash.type ?? 'success',
+                title: flash.title ?? undefined,
+                text: flash.text ?? undefined,
+                confirmText: flash.confirmText ?? undefined,
+                persistent: flash.persistent === true,
+            });
+        });
+    });
+}
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         bindConfirmForms();
         bindPendingForms();
+        bindServerFlashes();
     });
 } else {
     bindConfirmForms();
     bindPendingForms();
+    bindServerFlashes();
 }
 
 window.dialog = { confirmAction, promptText, toast, errorDialog, infoDialog };

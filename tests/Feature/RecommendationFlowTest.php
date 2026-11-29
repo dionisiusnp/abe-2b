@@ -88,7 +88,7 @@ class RecommendationFlowTest extends TestCase
 
         // Diajukan: snapshot + versi panduan terkunci.
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.submit', [$case, $rec]))
+            ->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])
             ->assertRedirect(route('cases.show', $case));
 
         $rec->refresh();
@@ -98,7 +98,7 @@ class RecommendationFlowTest extends TestCase
 
         // Member tanpa approve ditolak.
         $this->actingAs($this->member)
-            ->post(route('recommendations.approve', [$case, $rec]))
+            ->post(route('recommendations.approve', [$case, $rec]), ['_confirmed' => '1'])
             ->assertForbidden();
 
         // PDF sebelum approve ditolak.
@@ -108,13 +108,13 @@ class RecommendationFlowTest extends TestCase
 
         // Kirim sebelum approve ditolak di server (Negative Fase 2).
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.send', [$case, $rec]))
+            ->post(route('recommendations.send', [$case, $rec]), ['_confirmed' => '1'])
             ->assertForbidden();
         $this->assertSame(Recommendation::STATUS_PENDING, $rec->refresh()->status);
 
         // Admin teknis approve.
         $this->actingAs($this->adminTeknis)
-            ->post(route('recommendations.approve', [$case, $rec]))
+            ->post(route('recommendations.approve', [$case, $rec]), ['_confirmed' => '1'])
             ->assertRedirect(route('cases.show', $case));
 
         $rec->refresh();
@@ -130,7 +130,7 @@ class RecommendationFlowTest extends TestCase
 
         // Tandai terkirim → kasus selesai.
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.send', [$case, $rec]))
+            ->post(route('recommendations.send', [$case, $rec]), ['_confirmed' => '1'])
             ->assertRedirect(route('cases.show', $case));
 
         $rec->refresh();
@@ -162,7 +162,7 @@ class RecommendationFlowTest extends TestCase
         $rec = $this->createDraft($case);
 
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.submit', [$case, $rec]))
+            ->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])
             ->assertSessionHasErrors('checklist');
 
         $this->assertSame(Recommendation::STATUS_DRAFT, $rec->refresh()->status);
@@ -175,12 +175,13 @@ class RecommendationFlowTest extends TestCase
         $rec = $this->createDraft($case);
 
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.submit', [$case, $rec]))
+            ->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])
             ->assertRedirect();
 
         $this->actingAs($this->adminTeknis)
             ->post(route('recommendations.reject', [$case, $rec]), [
                 'review_note' => 'Foto kurang jelas.',
+                '_confirmed' => '1',
             ])
             ->assertRedirect();
 
@@ -201,8 +202,8 @@ class RecommendationFlowTest extends TestCase
 
         $caseA = $this->caseWithAnswer();
         $recA = $this->createDraft($caseA);
-        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$caseA, $recA]))->assertRedirect();
-        $this->actingAs($this->adminTeknis)->post(route('recommendations.approve', [$caseA, $recA]))->assertRedirect();
+        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$caseA, $recA]), ['_confirmed' => '1'])->assertRedirect();
+        $this->actingAs($this->adminTeknis)->post(route('recommendations.approve', [$caseA, $recA]), ['_confirmed' => '1'])->assertRedirect();
 
         $v1 = $recA->refresh()->paint_guideline_version_id;
         $this->assertSame(1, PaintGuidelineVersion::findOrFail($v1)->version);
@@ -220,7 +221,7 @@ class RecommendationFlowTest extends TestCase
         // Kasus baru memakai versi terbaru.
         $caseB = $this->caseWithAnswer();
         $recB = $this->createDraft($caseB);
-        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$caseB, $recB]))->assertRedirect();
+        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$caseB, $recB]), ['_confirmed' => '1'])->assertRedirect();
 
         $this->assertSame(
             $guideline->latestVersion()->first()->id,
@@ -232,11 +233,11 @@ class RecommendationFlowTest extends TestCase
     {
         $case = $this->caseWithAnswer();
         $rec = $this->createDraft($case);
-        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]))->assertRedirect();
+        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])->assertRedirect();
 
         // Inspector (manage tanpa approve) tidak boleh approve.
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.approve', [$case, $rec]))
+            ->post(route('recommendations.approve', [$case, $rec]), ['_confirmed' => '1'])
             ->assertForbidden();
 
         // Member tidak boleh mengajukan maupun mengirim.
@@ -245,7 +246,7 @@ class RecommendationFlowTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($this->member)
-            ->post(route('recommendations.send', [$case, $rec]))
+            ->post(route('recommendations.send', [$case, $rec]), ['_confirmed' => '1'])
             ->assertForbidden();
     }
 
@@ -272,8 +273,8 @@ class RecommendationFlowTest extends TestCase
             ->toMediaCollection('photos');
 
         $rec = $this->createDraft($case);
-        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]))->assertRedirect();
-        $this->actingAs($this->adminTeknis)->post(route('recommendations.approve', [$case, $rec]))->assertRedirect();
+        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])->assertRedirect();
+        $this->actingAs($this->adminTeknis)->post(route('recommendations.approve', [$case, $rec]), ['_confirmed' => '1'])->assertRedirect();
 
         $response = $this->actingAs($this->adminTeknis)
             ->get(route('recommendations.pdf', [$case, $rec->refresh()]));

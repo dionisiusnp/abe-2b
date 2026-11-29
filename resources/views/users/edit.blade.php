@@ -1,54 +1,41 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('users.edit_heading') }}
-        </h2>
-    </x-slot>
+@extends('layouts.panel')
 
-    <div class="py-12">
-        <div class="mx-auto max-w-2xl space-y-6 sm:px-6 lg:px-8">
+@section('title', __('users.edit_heading'))
+@section('breadcrumb', __('users.edit_heading'))
+@section('content-class', 'panel-content--narrow')
 
-            @include('settings.partials.flash')
+@section('content')
+    <x-panel.page-header :title="__('users.edit_heading')" :description="__('users.edit_intro')" />
 
-            <div class="bg-white p-4 shadow-sm sm:rounded-lg sm:p-6">
-                <p class="text-sm text-gray-600">{{ __('users.edit_intro') }}</p>
+    <form method="POST" action="{{ route('users.update', $user) }}" class="stack" novalidate>
+        @csrf
+        @method('PATCH')
 
-                <form method="POST" action="{{ route('users.update', $user) }}" class="mt-5 space-y-4" novalidate>
-                    @csrf
-                    @method('PATCH')
+        <section class="card">
+            <div class="card__body form-grid">
+                <x-ui.field name="name" :label="__('users.name')" :value="old('name', $user->name)" required maxlength="255" />
+                <x-ui.field name="email" :label="__('users.email')" type="email" :value="old('email', $user->email)" required />
 
-                    <div>
-                        <x-input-label for="user-name" :value="__('users.name')" />
-                        <x-text-input id="user-name" class="mt-1 block w-full" type="text" name="name"
-                                      :value="old('name', $user->name)" required maxlength="255" />
-                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                    </div>
+                <div class="field">
+                    <label for="user-role" class="field__label">
+                        {{ __('users.role') }}
+                        <span class="field__req" aria-hidden="true">*</span>
+                    </label>
+                    <select id="user-role" name="role" class="select" required
+                            @if ($errors->has('role')) aria-invalid="true" aria-describedby="user-role-error" @endif>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role }}" @selected(old('role', $currentRole) === $role)>{{ $role }}</option>
+                        @endforeach
+                    </select>
 
-                    <div>
-                        <x-input-label for="user-email" :value="__('users.email')" />
-                        <x-text-input id="user-email" class="mt-1 block w-full" type="email" name="email"
-                                      :value="old('email', $user->email)" required />
-                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
-                    </div>
-
-                    <div>
-                        <x-input-label for="user-role" :value="__('users.role')" />
-                        <select id="user-role" name="role" required
-                                class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            @foreach ($roles as $role)
-                                <option value="{{ $role }}" @selected(old('role', $currentRole) === $role)>{{ $role }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('role')" class="mt-2" />
-                    </div>
-
-                    <div class="flex items-center justify-end gap-3">
-                        <a href="{{ route('users.index') }}" class="btn btn--ghost">{{ __('users.cancel') }}</a>
-                        <button type="submit" class="btn btn--primary">{{ __('users.save') }}</button>
-                    </div>
-                </form>
+                    <x-ui.form-error name="role" id="user-role-error" />
+                </div>
             </div>
+        </section>
 
+        <div class="form-actions">
+            <a href="{{ route('users.index') }}" class="btn btn--ghost">{{ __('users.cancel') }}</a>
+            <button type="submit" class="btn btn--primary">{{ __('users.save') }}</button>
         </div>
-    </div>
-</x-app-layout>
+    </form>
+@endsection

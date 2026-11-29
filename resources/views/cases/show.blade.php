@@ -1,108 +1,100 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('cases.detail_heading') }}
-        </h2>
-    </x-slot>
+@extends('layouts.panel')
 
-    @php
-        $user = auth()->user();
-        $editable = $canManage && $case->checklistEditable();
-        $latest = $latestRecommendation;
-        $canApprove = $latest !== null && $user->can('approve', $latest);
-        $canSend = $latest !== null && $user->can('send', $latest);
-        $canPdf = $latest !== null && $user->can('pdf', $latest);
-        $canEditRec = $latest !== null && $user->can('update', $latest);
-        $canCreateRec = $user->can('create', App\Models\Recommendation::class)
-            && ($latest === null || $latest->status === App\Models\Recommendation::STATUS_SENT);
-        $waNumber = preg_replace('/\D/', '', (string) $case->contractor_phone);
-        $waUrl = $waNumber !== ''
-            ? 'https://wa.me/'.$waNumber.'?text='.urlencode(__('cases.wa_message', ['location' => $case->location]))
-            : null;
-        $showWa = $waUrl !== null && $latest !== null
-            && in_array($latest->status, [App\Models\Recommendation::STATUS_APPROVED, App\Models\Recommendation::STATUS_SENT], true);
-        $groupedItems = $items->groupBy('symptom');
-    @endphp
+@section('title', $case->location)
+@section('breadcrumb', __('cases.detail_heading'))
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+@php
+    $user = auth()->user();
+    $editable = $canManage && $case->checklistEditable();
+    $latest = $latestRecommendation;
+    $canApprove = $latest !== null && $user->can('approve', $latest);
+    $canSend = $latest !== null && $user->can('send', $latest);
+    $canPdf = $latest !== null && $user->can('pdf', $latest);
+    $canEditRec = $latest !== null && $user->can('update', $latest);
+    $canCreateRec = $user->can('create', App\Models\Recommendation::class)
+        && ($latest === null || $latest->status === App\Models\Recommendation::STATUS_SENT);
+    $waNumber = preg_replace('/\D/', '', (string) $case->contractor_phone);
+    $waUrl = $waNumber !== ''
+        ? 'https://wa.me/'.$waNumber.'?text='.urlencode(__('cases.wa_message', ['location' => $case->location]))
+        : null;
+    $showWa = $waUrl !== null && $latest !== null
+        && in_array($latest->status, [App\Models\Recommendation::STATUS_APPROVED, App\Models\Recommendation::STATUS_SENT], true);
+    $groupedItems = $items->groupBy('symptom');
+@endphp
 
-            @if (session('status'))
-                <div class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-                    {{ session('status') }}
-                </div>
-            @endif
+@section('content')
+    <x-panel.page-header :title="$case->location" :description="__('cases.detail_heading')">
+        <x-slot name="actions">
+            <a href="{{ route('cases.index') }}" class="btn btn--secondary">
+                <x-icon name="arrow-left" size="16" />
+                {{ __('cases.back') }}
+            </a>
+        </x-slot>
+    </x-panel.page-header>
 
-            @if ($errors->any())
-                <div class="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800">
-                    <ul class="list-disc ms-5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+    <div class="detail-grid">
+        <div class="stack">
+            {{-- Info kasus --}}
+            <section class="card">
+                <div class="card__body">
+                    <div class="inline-row inline-row--between">
+                        <div class="inline-row">
+                            <x-ui.badge :status="$case->status" :label="__('cases.status.'.$case->status)" />
+                            @foreach ($case->symptoms ?? [] as $symptom)
+                                <span class="badge badge--neutral badge--plain">{{ __('cases.symptoms.'.$symptom) }}</span>
+                            @endforeach
+                        </div>
+                    </div>
 
-            <!-- Info Kasus -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
+                    <dl class="meta-list space-top-md">
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900">{{ $case->location }}</h3>
-                            <p class="text-sm text-gray-500">
-                                {{ __('cases.column_created') }}: {{ \App\Support\Time::display($case->created_at) }}
+                            <dt>{{ __('cases.column_created') }}</dt>
+                            <dd>
+                                {{ \App\Support\Time::display($case->created_at) }}
                                 @if ($case->creator)
-                                    — {{ $case->creator->name }}
+                                    &middot; {{ $case->creator->name }}
                                 @endif
-                            </p>
+                            </dd>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="rounded px-2 py-0.5 text-xs
-                                {{ $case->status === App\Models\DiagnosisCase::STATUS_COMPLETED ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">
-                                {{ __('cases.status.'.$case->status) }}
-                            </span>
-                            <a href="{{ route('cases.index') }}" class="btn btn--ghost btn--sm">{{ __('cases.back') }}</a>
-                        </div>
-                    </div>
 
-                    <div class="flex flex-wrap gap-1">
-                        @foreach ($case->symptoms ?? [] as $symptom)
-                            <span class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-                                {{ __('cases.symptoms.'.$symptom) }}
-                            </span>
-                        @endforeach
-                    </div>
-
-                    @if ($case->contractor_phone)
-                        <p class="text-sm text-gray-600">
-                            {{ __('cases.field_phone') }}: {{ $case->contractor_phone }}
-                        </p>
-                    @endif
+                        @if ($case->contractor_phone)
+                            <div>
+                                <dt>{{ __('cases.field_phone') }}</dt>
+                                <dd>{{ $case->contractor_phone }}</dd>
+                            </div>
+                        @endif
+                    </dl>
                 </div>
-            </div>
+            </section>
 
-            <!-- Foto -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 space-y-4">
-                    <h3 class="text-lg font-semibold text-gray-900">{{ __('cases.photos_heading') }}</h3>
+            {{-- Foto lapangan --}}
+            <section class="card">
+                <div class="card__head">
+                    <h2 class="card__title">{{ __('cases.photos_heading') }}</h2>
+                </div>
 
+                <div class="card__body inline-col inline-col--16">
                     @if ($photos->isEmpty())
-                        <p class="text-sm text-gray-600">{{ __('cases.no_photos') }}</p>
+                        <p class="card__desc">{{ __('cases.no_photos') }}</p>
                     @else
-                        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        <div class="photo-grid">
                             @foreach ($photos as $photo)
-                                <figure class="relative">
-                                    <img src="{{ $photo->getUrl() }}" alt="{{ $case->location }}"
-                                         class="h-32 w-full rounded object-cover border border-gray-200" />
+                                <figure class="photo">
+                                    <img src="{{ $photo->getUrl() }}" alt="{{ $case->location }}" class="photo__img" loading="lazy">
+
                                     @if ($editable)
-                                        <form method="POST" action="{{ route('cases.photos.destroy', [$case, $photo]) }}"
-                                              data-confirm="1"
-                                              data-confirm-title="{{ __('cases.confirm_delete_photo_title') }}"
-                                              class="absolute end-2 top-2">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn--danger btn--sm">{{ __('cases.delete_photo') }}</button>
-                                        </form>
+                                        <x-ui.confirm-form
+                                            :action="route('cases.photos.destroy', [$case, $photo])"
+                                            method="DELETE"
+                                            :title="__('cases.confirm_delete_photo_title')"
+                                            :confirm-label="__('ui.actions.delete')"
+                                            danger
+                                            class="photo__action"
+                                        >
+                                            <button type="submit" class="btn btn--danger btn--sm">
+                                                {{ __('cases.delete_photo') }}
+                                            </button>
+                                        </x-ui.confirm-form>
                                     @endif
                                 </figure>
                             @endforeach
@@ -110,194 +102,206 @@
                     @endif
 
                     @if ($editable)
-                        <div>
-                            <h4 class="text-sm font-medium text-gray-700">{{ __('cases.upload_heading') }}</h4>
-                            <form method="POST" action="{{ route('cases.photos.upload', $case) }}" enctype="multipart/form-data"
-                                  class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
-                                @csrf
-                                <div class="flex-1">
-                                    <input name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp"
-                                           class="block w-full text-sm text-gray-600 file:me-3 file:rounded file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200" />
-                                    <p class="mt-1 text-xs text-gray-500">
-                                        {{ __('cases.field_photos_hint', [
-                                            'count' => $maxPhotos,
-                                            'size' => $maxPhotoKb,
-                                            'upload' => $phpUploadLimit,
-                                            'post' => $phpPostLimit,
-                                        ]) }}
-                                    </p>
-                                </div>
-                                <button type="submit" class="btn btn--secondary">{{ __('cases.upload_submit') }}</button>
-                            </form>
-                        </div>
+                        <form method="POST" action="{{ route('cases.photos.upload', $case) }}"
+                              enctype="multipart/form-data" class="inline-row inline-row--gap12 inline-row--end">
+                            @csrf
+
+                            <div class="field field--grow">
+                                <label for="case-upload" class="field__label">{{ __('cases.upload_heading') }}</label>
+                                <input id="case-upload" name="photos[]" type="file" multiple
+                                       accept="image/jpeg,image/png,image/webp"
+                                       class="input input--file">
+                                <p class="field__hint">
+                                    {{ __('cases.field_photos_hint', [
+                                        'count' => $maxPhotos,
+                                        'size' => $maxPhotoKb,
+                                        'upload' => $phpUploadLimit,
+                                        'post' => $phpPostLimit,
+                                    ]) }}
+                                </p>
+
+                                <x-ui.form-error name="photos" />
+                                <x-ui.form-error name="photos.0" />
+                            </div>
+
+                            <button type="submit" class="btn btn--secondary">
+                                <x-icon name="upload" size="16" />
+                                {{ __('cases.upload_submit') }}
+                            </button>
+                        </form>
                     @endif
                 </div>
-            </div>
+            </section>
 
-            <!-- Checklist -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-lg font-semibold text-gray-900">{{ __('cases.checklist_heading') }}</h3>
-                        @unless ($editable)
-                            <span class="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
-                                {{ $canManage ? __('cases.checklist_locked') : __('cases.checklist_locked') }}
-                            </span>
-                        @endunless
+            {{-- Checklist --}}
+            <section class="card">
+                <div class="card__head">
+                    <div>
+                        <h2 class="card__title">{{ __('cases.checklist_heading') }}</h2>
+                        <p class="card__desc">{{ __('cases.checklist_hint') }}</p>
                     </div>
-                    <p class="text-sm text-gray-600">{{ __('cases.checklist_hint') }}</p>
 
+                    @unless ($editable)
+                        <x-ui.badge status="warning" :label="__('cases.checklist_locked')" />
+                    @endunless
+                </div>
+
+                <div class="card__body">
                     @if ($groupedItems->isEmpty())
-                        <p class="text-sm text-gray-600">{{ __('cases.checklist_empty_state') }}</p>
+                        <p class="card__desc">{{ __('cases.checklist_empty_state') }}</p>
                     @else
                         <form method="POST" action="{{ route('cases.checklist', $case) }}">
                             @csrf
 
                             @foreach ($groupedItems as $symptom => $symptomItems)
-                                <fieldset class="mb-4">
-                                    <legend class="text-sm font-semibold text-gray-800">
-                                        {{ __('cases.symptoms.'.$symptom) }}
-                                    </legend>
-                                    <div class="mt-2 space-y-2">
-                                        @foreach ($symptomItems as $item)
-                                            @php $current = $answers->get($item->id)?->value; @endphp
-                                            <div class="rounded border border-gray-100 px-3 py-2">
-                                                <div class="text-sm text-gray-700">{{ $item->label() }}</div>
-                                                <div class="mt-1 flex gap-4">
-                                                    @foreach (config('cases.answers') as $answer)
-                                                        <label class="flex items-center gap-1.5 text-sm text-gray-600">
-                                                            <input type="radio" name="answers[{{ $item->id }}]"
-                                                                   value="{{ $answer }}"
-                                                                   @checked($current === $answer)
-                                                                   @disabled(! $editable)
-                                                                   class="border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-                                                            {{ __('cases.answers.'.$answer) }}
-                                                        </label>
-                                                    @endforeach
-                                                </div>
+                                <fieldset class="checklist__group">
+                                    <legend class="checklist__legend">{{ __('cases.symptoms.'.$symptom) }}</legend>
+
+                                    @foreach ($symptomItems as $item)
+                                        @php $current = $answers->get($item->id)?->value; @endphp
+
+                                        <div class="checklist__item">
+                                            <p class="checklist__question">{{ $item->label() }}</p>
+
+                                            <div class="checklist__answers">
+                                                @foreach (config('cases.answers') as $answer)
+                                                    <label class="check-row">
+                                                        <input type="radio" name="answers[{{ $item->id }}]"
+                                                               value="{{ $answer }}"
+                                                               @checked($current === $answer)
+                                                               @disabled(! $editable)>
+                                                        <span>{{ __('cases.answers.'.$answer) }}</span>
+                                                    </label>
+                                                @endforeach
                                             </div>
-                                        @endforeach
-                                    </div>
+                                        </div>
+                                    @endforeach
                                 </fieldset>
                             @endforeach
 
                             @if ($editable)
-                                <div class="flex items-center gap-3">
-                                    <button type="submit" class="btn btn--primary">{{ __('cases.save_checklist') }}</button>
-                                    <span class="text-xs text-gray-500">{{ __('cases.checklist_hint') }}</span>
-                                </div>
+                                <button type="submit" class="btn btn--primary">{{ __('cases.save_checklist') }}</button>
                             @endif
                         </form>
                     @endif
                 </div>
-            </div>
+            </section>
+        </div>
 
-            <!-- Rekomendasi -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-lg font-semibold text-gray-900">{{ __('cases.rec_heading') }}</h3>
-                        @if ($latest)
-                            <span class="rounded px-2 py-0.5 text-xs
-                                @switch($latest->status)
-                                    @case('approved') bg-green-100 text-green-800 @break
-                                    @case('sent') bg-blue-100 text-blue-800 @break
-                                    @case('pending_approval') bg-amber-100 text-amber-800 @break
-                                    @default bg-gray-100 text-gray-700
-                                @endswitch">
-                                {{ __('cases.rec_status.'.$latest->status) }}
-                            </span>
+        {{-- Kolom samping --}}
+        <div class="stack">
+            <section class="card">
+                <div class="card__head">
+                    <h2 class="card__title">{{ __('cases.rec_heading') }}</h2>
+
+                    @if ($latest)
+                        <div class="inline-row space-top-xs">
+                            <x-ui.badge :status="$latest->status" :label="__('cases.rec_status.'.$latest->status)" />
                             @if ($latest->source === App\Models\Recommendation::SOURCE_AI)
-                                <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
-                                    {{ __('cases.ai.draft_badge') }}
-                                </span>
+                                <x-ui.badge status="info" :label="__('cases.ai.draft_badge')" />
                             @endif
-                        @endif
-                    </div>
+                        </div>
+                    @endif
+                </div>
 
+                <div class="card__body inline-col inline-col--16">
                     @if ($latest === null)
-                        <p class="text-sm text-gray-600">{{ __('cases.rec_none') }}</p>
+                        <p class="card__desc">{{ __('cases.rec_none') }}</p>
                     @endif
 
                     @if ($latest !== null && $latest->review_note)
-                        <div class="rounded-md bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
-                            {{ __('cases.rec_review_note', ['note' => $latest->review_note]) }}
+                        <div class="alert alert--warning">
+                            <x-icon name="info" size="18" />
+                            <span>{{ __('cases.rec_review_note', ['note' => $latest->review_note]) }}</span>
                         </div>
                     @endif
 
                     @if ($latest !== null)
-                        <div class="rounded-md bg-gray-50 p-4 text-sm text-gray-700 space-y-1">
+                        <dl class="meta-list">
                             @if ($latest->guideline)
                                 <div>
-                                    <span class="font-medium">{{ __('cases.field_guideline') }}:</span>
-                                    {{ $latest->guideline->title() }}
-                                    @if ($latest->guidelineVersion)
-                                        — {{ __('cases.rec_guideline_version', [
-                                            'title' => $latest->guideline->title(),
-                                            'version' => $latest->guidelineVersion->version,
-                                        ]) }}
-                                    @else
-                                        — {{ __('cases.rec_no_version') }}
-                                    @endif
+                                    <dt>{{ __('cases.field_guideline') }}</dt>
+                                    <dd>
+                                        {{ $latest->guideline->title() }}
+                                        @if ($latest->guidelineVersion)
+                                            &middot; {{ __('cases.rec_guideline_version', [
+                                                'title' => $latest->guideline->title(),
+                                                'version' => $latest->guidelineVersion->version,
+                                            ]) }}
+                                        @else
+                                            &middot; {{ __('cases.rec_no_version') }}
+                                        @endif
+                                    </dd>
                                 </div>
                             @endif
+
                             @if ($latest->notes)
-                                <div><span class="font-medium">{{ __('cases.rec_notes_label') }}:</span> {{ $latest->notes }}</div>
+                                <div>
+                                    <dt>{{ __('cases.rec_notes_label') }}</dt>
+                                    <dd>{{ $latest->notes }}</dd>
+                                </div>
                             @endif
-                            <div class="text-gray-500">
-                                {{ __('cases.rec_submitted_by', [
-                                    'name' => $latest->creator?->name ?? '—',
-                                    'date' => \App\Support\Time::display($latest->created_at),
-                                ]) }}
+
+                            <div>
+                                <dt>{{ __('cases.column_created') }}</dt>
+                                <dd>
+                                    {{ __('cases.rec_submitted_by', [
+                                        'name' => $latest->creator?->name ?? '–',
+                                        'date' => \App\Support\Time::display($latest->created_at),
+                                    ]) }}
+                                </dd>
                             </div>
+
                             @if ($latest->approved_at)
-                                <div class="text-green-700">
-                                    {{ __('cases.rec_approved_by', [
-                                        'name' => $latest->approver?->name ?? '—',
-                                        'date' => \App\Support\Time::display($latest->approved_at),
-                                    ]) }}
+                                <div>
+                                    <dt>{{ __('cases.action_approve') }}</dt>
+                                    <dd>
+                                        {{ __('cases.rec_approved_by', [
+                                            'name' => $latest->approver?->name ?? '–',
+                                            'date' => \App\Support\Time::display($latest->approved_at),
+                                        ]) }}
+                                    </dd>
                                 </div>
                             @endif
+
                             @if ($latest->sent_at)
-                                <div class="text-blue-700">
-                                    {{ __('cases.rec_sent_by', [
-                                        'name' => $latest->sender?->name ?? '—',
-                                        'date' => \App\Support\Time::display($latest->sent_at),
-                                    ]) }}
+                                <div>
+                                    <dt>{{ __('cases.action_send') }}</dt>
+                                    <dd>
+                                        {{ __('cases.rec_sent_by', [
+                                            'name' => $latest->sender?->name ?? '–',
+                                            'date' => \App\Support\Time::display($latest->sent_at),
+                                        ]) }}
+                                    </dd>
                                 </div>
                             @endif
-                        </div>
+                        </dl>
 
                         @if ($latest->status === App\Models\Recommendation::STATUS_PENDING)
-                            <p class="text-sm text-amber-700">{{ __('cases.pending_hint') }}</p>
+                            <p class="field__hint">{{ __('cases.pending_hint') }}</p>
                         @endif
 
-                        <!-- Snapshot checklist terkunci -->
+                        {{-- Snapshot checklist terkunci --}}
                         @if ($latest->checklist_snapshot)
                             <div>
-                                <h4 class="text-sm font-semibold text-gray-800">{{ __('cases.snapshot_heading') }}</h4>
-                                <p class="text-xs text-gray-500 mb-2">{{ __('cases.snapshot_hint') }}</p>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-sm">
+                                <h3 class="card__title card__title--sm">{{ __('cases.snapshot_heading') }}</h3>
+                                <p class="field__hint">{{ __('cases.snapshot_hint') }}</p>
+
+                                <div class="table-wrap space-top-sm">
+                                    <table class="table">
                                         <thead>
-                                            <tr class="text-left text-gray-500 border-b">
-                                                <th class="py-1 pe-4">{{ __('cases.column_symptoms') }}</th>
-                                                <th class="py-1 pe-4">{{ __('cases.column_item') }}</th>
-                                                <th class="py-1">{{ __('cases.column_value') }}</th>
+                                            <tr>
+                                                <th>{{ __('cases.column_symptoms') }}</th>
+                                                <th>{{ __('cases.column_item') }}</th>
+                                                <th>{{ __('cases.column_value') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach ($latest->checklist_snapshot['answers'] ?? [] as $row)
-                                                <tr class="border-b last:border-0">
-                                                    <td class="py-1.5 pe-4 text-gray-500">
-                                                        {{ __('cases.symptoms.'.$row['symptom']) }}
-                                                    </td>
-                                                    <td class="py-1.5 pe-4">
-                                                        {{ app()->getLocale() === 'en' ? $row['label_en'] : $row['label_id'] }}
-                                                    </td>
-                                                    <td class="py-1.5">
-                                                        {{ $row['value'] ? __('cases.answers.'.$row['value']) : '—' }}
-                                                    </td>
+                                                <tr>
+                                                    <td class="table__muted">{{ __('cases.symptoms.'.$row['symptom']) }}</td>
+                                                    <td>{{ app()->getLocale() === 'en' ? $row['label_en'] : $row['label_id'] }}</td>
+                                                    <td>{{ $row['value'] ? __('cases.answers.'.$row['value']) : '–' }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -306,141 +310,153 @@
                             </div>
                         @endif
 
-                        <!-- Aksi pascapersetujuan -->
-                        <div class="flex flex-wrap items-center gap-3">
+                        {{-- Aksi pascapersetujuan --}}
+                        <div class="inline-row">
                             @if ($canPdf)
                                 <a href="{{ route('recommendations.pdf', [$case, $latest]) }}" class="btn btn--secondary">
+                                    <x-icon name="document" size="16" />
                                     {{ __('cases.action_pdf') }}
                                 </a>
                             @endif
+
                             @if ($showWa)
                                 <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn btn--secondary">
+                                    <x-icon name="chat" size="16" />
                                     {{ __('cases.action_whatsapp') }}
                                 </a>
                             @endif
+
                             @if ($latest->status === App\Models\Recommendation::STATUS_SENT)
                                 {{-- selesai --}}
                             @elseif ($canSend)
-                                <form method="POST" action="{{ route('recommendations.send', [$case, $latest]) }}"
-                                      data-confirm="1"
-                                      data-confirm-title="{{ __('cases.confirm_send_title') }}"
-                                      data-confirm-text="{{ __('cases.confirm_send_text') }}">
-                                    @csrf
+                                <x-ui.confirm-form
+                                    :action="route('recommendations.send', [$case, $latest])"
+                                    :title="__('cases.confirm_send_title')"
+                                    :text="__('cases.confirm_send_text')"
+                                    :confirm-label="__('cases.action_send')"
+                                >
                                     <button type="submit" class="btn btn--primary">{{ __('cases.action_send') }}</button>
-                                </form>
+                                </x-ui.confirm-form>
                             @else
-                                <button type="button" class="btn" disabled aria-disabled="true">
+                                <button type="button" class="btn btn--secondary" disabled aria-disabled="true">
                                     {{ __('cases.action_send_disabled') }}
                                 </button>
                             @endif
                         </div>
 
-                        <!-- Approval (admin teknis) -->
+                        {{-- Approval admin teknis --}}
                         @if ($canApprove)
-                            <div class="border-t border-gray-100 pt-4 space-y-3">
-                                <div class="flex flex-wrap gap-3">
-                                    <form method="POST" action="{{ route('recommendations.approve', [$case, $latest]) }}"
-                                          data-confirm="1"
-                                          data-confirm-title="{{ __('cases.confirm_approve_title') }}"
-                                          data-confirm-text="{{ __('cases.confirm_approve_text') }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn--primary">{{ __('cases.action_approve') }}</button>
-                                    </form>
+                            <x-ui.confirm-form
+                                :action="route('recommendations.approve', [$case, $latest])"
+                                :title="__('cases.confirm_approve_title')"
+                                :text="__('cases.confirm_approve_text')"
+                                :confirm-label="__('cases.action_approve')"
+                            >
+                                <button type="submit" class="btn btn--primary">{{ __('cases.action_approve') }}</button>
+                            </x-ui.confirm-form>
+
+                            <x-ui.confirm-form
+                                :action="route('recommendations.reject', [$case, $latest])"
+                                :title="__('cases.confirm_reject_title')"
+                                :text="__('cases.confirm_reject_text')"
+                                :confirm-label="__('cases.action_reject')"
+                                danger
+                                class="form-stack form-stack--tight"
+                            >
+                                <div class="field">
+                                    <label for="review-note" class="field__label">{{ __('cases.rec_review_note_label') }}</label>
+                                    <textarea id="review-note" name="review_note" rows="2"
+                                              class="textarea"
+                                              placeholder="{{ __('cases.rec_review_note_hint') }}"></textarea>
+                                    <x-ui.form-error name="review_note" />
                                 </div>
-                                <form method="POST" action="{{ route('recommendations.reject', [$case, $latest]) }}" class="space-y-2"
-                                      data-confirm="1"
-                                      data-confirm-title="{{ __('cases.confirm_reject_title') }}"
-                                      data-confirm-text="{{ __('cases.confirm_reject_text') }}"
-                                      data-confirm-danger="1">
-                                    @csrf
-                                    <div>
-                                        <x-input-label for="review-note" :value="__('cases.rec_review_note_label')" />
-                                        <textarea id="review-note" name="review_note" rows="2"
-                                                  class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
-                                                  placeholder="{{ __('cases.rec_review_note_hint') }}"></textarea>
-                                    </div>
-                                    <button type="submit" class="btn btn--danger">
-                                        {{ __('cases.action_reject') }}
-                                    </button>
-                                </form>
-                            </div>
+
+                                <button type="submit" class="btn btn--danger">{{ __('cases.action_reject') }}</button>
+                            </x-ui.confirm-form>
                         @endif
 
-                        <!-- Draft: edit + ajukan -->
+                        {{-- Draft: ubah dan ajukan --}}
                         @if ($canEditRec)
-                            <form method="POST" action="{{ route('recommendations.update', [$case, $latest]) }}" class="border-t border-gray-100 pt-4 space-y-3">
+                            <form method="POST" action="{{ route('recommendations.update', [$case, $latest]) }}"
+                                  class="form-stack form-stack--divided">
                                 @csrf
                                 @method('PATCH')
-                                <div>
-                                    <x-input-label for="rec-guideline-edit" :value="__('cases.field_guideline')" />
-                                    <select id="rec-guideline-edit" name="paint_guideline_id" required
-                                            class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
+
+                                <div class="field">
+                                    <label for="rec-guideline-edit" class="field__label">{{ __('cases.field_guideline') }}</label>
+                                    <select id="rec-guideline-edit" name="paint_guideline_id" class="select" required>
                                         @foreach ($activeGuidelines as $guideline)
                                             <option value="{{ $guideline->id }}" @selected($latest->paint_guideline_id === $guideline->id)>
                                                 {{ $guideline->title() }}
                                             </option>
                                         @endforeach
                                     </select>
+                                    <x-ui.form-error name="paint_guideline_id" />
                                 </div>
-                                <div>
-                                    <x-input-label for="rec-notes-edit" :value="__('cases.field_notes')" />
-                                    <textarea id="rec-notes-edit" name="notes" rows="3"
-                                              class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+
+                                <div class="field">
+                                    <label for="rec-notes-edit" class="field__label">{{ __('cases.field_notes') }}</label>
+                                    <textarea id="rec-notes-edit" name="notes" rows="3" class="textarea"
                                               placeholder="{{ __('cases.field_notes_hint') }}">{{ old('notes', $latest->notes) }}</textarea>
-                                    <x-input-error :messages="$errors->get('notes')" class="mt-2" />
+                                    <x-ui.form-error name="notes" />
                                 </div>
-                                <div class="flex flex-wrap gap-3">
-                                    <button type="submit" class="btn btn--secondary">{{ __('cases.action_edit_draft') }}</button>
-                                </div>
+
+                                <button type="submit" class="btn btn--secondary">{{ __('cases.action_edit_draft') }}</button>
                             </form>
 
-                            <form method="POST" action="{{ route('recommendations.submit', [$case, $latest]) }}"
-                                  data-confirm="1"
-                                  data-confirm-title="{{ __('cases.confirm_submit_title') }}"
-                                  data-confirm-text="{{ __('cases.confirm_submit_text') }}">
-                                @csrf
+                            <x-ui.confirm-form
+                                :action="route('recommendations.submit', [$case, $latest])"
+                                :title="__('cases.confirm_submit_title')"
+                                :text="__('cases.confirm_submit_text')"
+                                :confirm-label="__('cases.action_submit')"
+                            >
                                 <button type="submit" class="btn btn--primary">{{ __('cases.action_submit') }}</button>
-                            </form>
+                            </x-ui.confirm-form>
                         @endif
                     @endif
 
-                    <!-- Usulan AI (Fase 3) — hasil selalu draft -->
+                    {{-- Usulan AI: hasil selalu draft --}}
                     @can('create', App\Models\Recommendation::class)
                         @if ($aiAvailable && ($latest === null || $latest->status === App\Models\Recommendation::STATUS_SENT))
-                            <div class="border-t border-gray-100 pt-4 space-y-2">
-                                <h4 class="text-sm font-semibold text-gray-800">{{ __('cases.ai.heading') }}</h4>
-                                <p class="text-sm text-gray-600">{{ __('cases.ai.hint') }}</p>
+                            <div class="form-stack form-stack--divided">
+                                <h3 class="card__title card__title--sm">{{ __('cases.ai.heading') }}</h3>
+                                <p class="card__desc">{{ __('cases.ai.hint') }}</p>
+
                                 <form method="POST" action="{{ route('recommendations.ai', $case) }}"
-                                      data-pending-form="1">
+                                      data-pending-form="1" class="space-top-sm">
                                     @csrf
                                     <button type="submit" class="btn btn--secondary"
                                             data-pending-label="{{ __('ui.states.analyzing') }}">
+                                        <x-icon name="sparkles" size="16" />
                                         {{ __('cases.ai.action') }}
                                     </button>
-                                    <p class="mt-1 text-xs text-gray-500">
+                                    <p class="field__hint space-top-xs">
                                         {{ __('cases.ai.action_hint', ['count' => config('llm.max_photos')]) }}
                                     </p>
                                 </form>
                             </div>
                         @elseif (! $aiAvailable && auth()->user()->can('settings.manage'))
-                            <p class="text-xs text-gray-500">
+                            <p class="field__hint">
                                 {{ __('cases.ai.unavailable_'.($aiReason ?? 'inactive')) }}
                             </p>
                         @endif
                     @endcan
 
-                    <!-- Buat rekomendasi baru -->
+                    {{-- Buat rekomendasi baru --}}
                     @if ($canCreateRec)
                         @if ($latest !== null && $latest->status === App\Models\Recommendation::STATUS_SENT)
-                            <p class="text-sm text-gray-600">{{ __('cases.rec_locked_hint') }}</p>
+                            <p class="field__hint">{{ __('cases.rec_locked_hint') }}</p>
                         @endif
-                        <form method="POST" action="{{ route('recommendations.store', $case) }}" class="border-t border-gray-100 pt-4 space-y-3">
+
+                        <form method="POST" action="{{ route('recommendations.store', $case) }}"
+                              class="form-stack form-stack--divided">
                             @csrf
-                            <h4 class="text-sm font-semibold text-gray-800">{{ __('cases.rec_create_heading') }}</h4>
-                            <div>
-                                <x-input-label for="rec-guideline" :value="__('cases.field_guideline')" />
-                                <select id="rec-guideline" name="paint_guideline_id" required
-                                        class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
+
+                            <h3 class="card__title card__title--sm">{{ __('cases.rec_create_heading') }}</h3>
+
+                            <div class="field">
+                                <label for="rec-guideline" class="field__label">{{ __('cases.field_guideline') }}</label>
+                                <select id="rec-guideline" name="paint_guideline_id" class="select" required>
                                     @if ($activeGuidelines->isEmpty())
                                         <option value="">{{ __('cases.field_guideline_empty') }}</option>
                                     @endif
@@ -448,37 +464,38 @@
                                         <option value="{{ $guideline->id }}">{{ $guideline->title() }}</option>
                                     @endforeach
                                 </select>
-                                <x-input-error :messages="$errors->get('paint_guideline_id')" class="mt-2" />
+                                <x-ui.form-error name="paint_guideline_id" />
                             </div>
-                            <div>
-                                <x-input-label for="rec-notes" :value="__('cases.field_notes')" />
-                                <textarea id="rec-notes" name="notes" rows="3"
-                                          class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+
+                            <div class="field">
+                                <label for="rec-notes" class="field__label">{{ __('cases.field_notes') }}</label>
+                                <textarea id="rec-notes" name="notes" rows="3" class="textarea"
                                           placeholder="{{ __('cases.field_notes_hint') }}">{{ old('notes') }}</textarea>
-                                <x-input-error :messages="$errors->get('notes')" class="mt-2" />
+                                <x-ui.form-error name="notes" />
                             </div>
+
                             <button type="submit" class="btn btn--primary">{{ __('cases.action_save_draft') }}</button>
                         </form>
                     @endif
 
-                    <!-- Riwayat -->
+                    {{-- Riwayat rekomendasi --}}
                     @if ($recommendations->count() > 1)
-                        <div class="border-t border-gray-100 pt-4">
-                            <h4 class="text-sm font-semibold text-gray-800 mb-2">{{ __('cases.rec_heading') }}</h4>
-                            <ul class="space-y-1 text-sm text-gray-600">
+                        <div class="form-stack form-stack--divided">
+                            <h3 class="card__title card__title--sm">{{ __('cases.rec_heading') }}</h3>
+
+                            <ul class="list-plain list-plain--gap6 space-top-sm">
                                 @foreach ($recommendations as $rec)
-                                    <li class="flex flex-wrap items-center gap-2">
-                                        <span class="text-gray-500">{{ \App\Support\Time::display($rec->created_at) }}</span>
-                                        <span class="rounded bg-gray-100 px-2 py-0.5 text-xs">{{ __('cases.rec_status.'.$rec->status) }}</span>
-                                        <span>{{ $rec->guideline?->title() ?? '—' }}</span>
+                                    <li class="inline-row">
+                                        <span class="table__muted">{{ \App\Support\Time::display($rec->created_at) }}</span>
+                                        <x-ui.badge :status="$rec->status" :label="__('cases.rec_status.'.$rec->status)" />
+                                        <span class="text-sm">{{ $rec->guideline?->title() ?? '–' }}</span>
                                     </li>
                                 @endforeach
                             </ul>
                         </div>
                     @endif
                 </div>
-            </div>
-
+            </section>
         </div>
     </div>
-</x-app-layout>
+@endsection

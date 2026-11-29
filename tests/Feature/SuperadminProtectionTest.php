@@ -27,7 +27,7 @@ class SuperadminProtectionTest extends TestCase
     public function test_last_superadmin_cannot_delete_own_account(): void
     {
         $this->actingAs($this->superadmin)
-            ->delete('/profile', ['password' => 'password'])
+            ->delete('/profile', ['password' => 'password', '_confirmed' => '1'])
             ->assertSessionHasErrorsIn('userDeletion', 'password');
 
         $this->assertDatabaseHas('users', ['id' => $this->superadmin->getKey()]);
@@ -39,7 +39,7 @@ class SuperadminProtectionTest extends TestCase
         $other->assignRole('superadmin');
 
         $this->actingAs($this->superadmin)
-            ->delete('/profile', ['password' => 'password'])
+            ->delete('/profile', ['password' => 'password', '_confirmed' => '1'])
             ->assertRedirect('/');
 
         $this->assertDatabaseMissing('users', ['id' => $this->superadmin->getKey()]);

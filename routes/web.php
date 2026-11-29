@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AiRecommendationController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosisCaseController;
 use App\Http\Controllers\FirstLoginController;
 use App\Http\Controllers\InvitationController;
@@ -23,9 +24,9 @@ Route::get('/', [LandingController::class, 'home'])->name('home');
 Route::get('/en', [LandingController::class, 'home'])->name('en.home');
 
 // Section 2.5: project `single` → panel di /panel (bukan /dashboard).
-Route::get('/panel', function () {
-    return view('panel');
-})->middleware(['auth', 'verified'])->name('panel');
+Route::get('/panel', DashboardController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('panel');
 
 // Pengalih bahasa untuk halaman tanpa awalan URL (auth).
 Route::get('/locale/{locale}', [LandingController::class, 'updateLocale'])
@@ -58,10 +59,10 @@ Route::middleware(['auth', 'verified', 'permission:users.manage'])->group(functi
     Route::post('/panel/users/invitations', [UserManagementController::class, 'store'])->name('users.invite');
     Route::get('/panel/users/{user}/edit', [UserManagementController::class, 'edit'])->name('users.edit');
     Route::patch('/panel/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
-    Route::post('/panel/users/{user}/toggle', [UserManagementController::class, 'toggleActive'])->name('users.toggle');
-    Route::post('/panel/users/{user}/resend', [UserManagementController::class, 'resendInvitation'])->name('users.resend');
-    Route::post('/panel/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
-    Route::delete('/panel/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
+    Route::post('/panel/users/{user}/toggle', [UserManagementController::class, 'toggleActive'])->middleware('confirmed')->name('users.toggle');
+    Route::post('/panel/users/{user}/resend', [UserManagementController::class, 'resendInvitation'])->middleware('confirmed')->name('users.resend');
+    Route::post('/panel/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->middleware('confirmed')->name('users.reset-password');
+    Route::delete('/panel/users/{user}', [UserManagementController::class, 'destroy'])->middleware('confirmed')->name('users.destroy');
 });
 
 // Settings global (Fase 3: Integrasi LLM; Fase 4: umum, keamanan, email,
@@ -95,8 +96,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/panel/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
     Route::post('/panel/account/two-factor', [AccountController::class, 'startTwoFactor'])->name('account.two-factor.start');
     Route::post('/panel/account/two-factor/confirm', [AccountController::class, 'confirmTwoFactor'])->name('account.two-factor.confirm');
-    Route::delete('/panel/account/two-factor', [AccountController::class, 'disableTwoFactor'])->name('account.two-factor.disable');
-    Route::delete('/panel/account/sessions', [AccountController::class, 'revokeOtherSessions'])->name('account.sessions.revoke');
+    Route::delete('/panel/account/two-factor', [AccountController::class, 'disableTwoFactor'])->middleware('confirmed')->name('account.two-factor.disable');
+    Route::delete('/panel/account/sessions', [AccountController::class, 'revokeOtherSessions'])->middleware('confirmed')->name('account.sessions.revoke');
     Route::get('/panel/account/export', [AccountController::class, 'export'])->name('account.export');
 });
 
@@ -115,7 +116,7 @@ Route::middleware(['auth', 'verified', 'permission:diagnoses.view'])->group(func
     Route::post('/panel/cases/{case}/photos', [DiagnosisCaseController::class, 'uploadPhotos'])
         ->middleware('permission:diagnoses.manage')->name('cases.photos.upload');
     Route::delete('/panel/cases/{case}/photos/{media}', [DiagnosisCaseController::class, 'destroyPhoto'])
-        ->middleware('permission:diagnoses.manage')->name('cases.photos.destroy');
+        ->middleware(['permission:diagnoses.manage', 'confirmed'])->name('cases.photos.destroy');
 
     Route::middleware('permission:diagnoses.manage')->group(function () {
         Route::post('/panel/cases/{case}/recommendations', [RecommendationController::class, 'store'])->name('recommendations.store');
@@ -128,10 +129,10 @@ Route::middleware(['auth', 'verified', 'permission:diagnoses.view'])->group(func
     // {recommendation} wajib milik {case} (scoped binding).
     Route::scopeBindings()->group(function () {
         Route::patch('/panel/cases/{case}/recommendations/{recommendation}', [RecommendationController::class, 'update'])->name('recommendations.update');
-        Route::post('/panel/cases/{case}/recommendations/{recommendation}/submit', [RecommendationController::class, 'submit'])->name('recommendations.submit');
-        Route::post('/panel/cases/{case}/recommendations/{recommendation}/approve', [RecommendationController::class, 'approve'])->name('recommendations.approve');
-        Route::post('/panel/cases/{case}/recommendations/{recommendation}/reject', [RecommendationController::class, 'reject'])->name('recommendations.reject');
-        Route::post('/panel/cases/{case}/recommendations/{recommendation}/send', [RecommendationController::class, 'send'])->name('recommendations.send');
+        Route::post('/panel/cases/{case}/recommendations/{recommendation}/submit', [RecommendationController::class, 'submit'])->middleware('confirmed')->name('recommendations.submit');
+        Route::post('/panel/cases/{case}/recommendations/{recommendation}/approve', [RecommendationController::class, 'approve'])->middleware('confirmed')->name('recommendations.approve');
+        Route::post('/panel/cases/{case}/recommendations/{recommendation}/reject', [RecommendationController::class, 'reject'])->middleware('confirmed')->name('recommendations.reject');
+        Route::post('/panel/cases/{case}/recommendations/{recommendation}/send', [RecommendationController::class, 'send'])->middleware('confirmed')->name('recommendations.send');
         Route::get('/panel/cases/{case}/recommendations/{recommendation}/pdf', [RecommendationController::class, 'pdf'])->name('recommendations.pdf');
     });
 });
@@ -139,7 +140,7 @@ Route::middleware(['auth', 'verified', 'permission:diagnoses.view'])->group(func
 Route::middleware('auth')->group(function () {
     // Halaman profil Breeze lama dialihkan ke Pengaturan Akun (Fase 4).
     Route::get('/profile', fn () => redirect()->route('account.edit'))->name('profile.edit');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('confirmed')->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

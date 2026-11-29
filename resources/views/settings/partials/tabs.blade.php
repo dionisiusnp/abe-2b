@@ -9,16 +9,14 @@
     ];
 @endphp
 
-<nav aria-label="{{ __('settings.tabs.label') }}" class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-    <ul class="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible">
+{{-- Tab vertikal di md ke atas, horizontal bergulir di mobile (Section 11.6). --}}
+<nav aria-label="{{ __('settings.tabs.label') }}" class="settings-nav">
+    <ul class="tabs settings-nav__list">
         @foreach ($tabs as $tab)
-            <li class="shrink-0 md:w-full">
+            <li class="settings-nav__item">
                 <a href="{{ route($tab['route']) }}"
-                   @if ($tab['active']) aria-current="page" @endif
-                   class="flex h-10 items-center rounded-md px-3 text-sm font-medium transition
-                          {{ $tab['active']
-                              ? 'bg-[var(--navy-50)] text-[var(--color-primary)]'
-                              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                   class="tabs__link"
+                   @if ($tab['active']) aria-current="page" @endif>
                     {{ $tab['label'] }}
                 </a>
             </li>

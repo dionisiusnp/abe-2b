@@ -1,121 +1,132 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('cases.title') }}
-        </h2>
-    </x-slot>
+@extends('layouts.panel')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+@section('title', __('cases.title'))
+@section('breadcrumb', __('cases.title'))
 
-            @if (session('status'))
-                <div class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-                    {{ session('status') }}
+@section('content')
+    <x-panel.page-header :title="__('cases.title')" :description="__('cases.index_hint')">
+        <x-slot name="actions">
+            @can('create', App\Models\DiagnosisCase::class)
+                <a href="{{ route('cases.create') }}" class="btn btn--primary">
+                    <x-icon name="plus" size="16" />
+                    {{ __('cases.create') }}
+                </a>
+            @endcan
+        </x-slot>
+    </x-panel.page-header>
+
+    <div class="stack">
+        <form method="GET" action="{{ route('cases.index') }}" class="filter-bar" role="search">
+            <div class="filter-bar__field">
+                <x-ui.field name="q" :label="__('cases.search_label')" type="search" :value="$q"
+                            :placeholder="__('cases.search_placeholder')" autocomplete="off" />
+            </div>
+
+            <div class="filter-bar__field">
+                <label for="case-status" class="field__label">{{ __('cases.filter_status') }}</label>
+                <select id="case-status" name="status" class="select">
+                    <option value="">{{ __('cases.filter_all') }}</option>
+                    @foreach ($statuses as $value)
+                        <option value="{{ $value }}" @selected($status === $value)>
+                            {{ __('cases.status.'.$value) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="filter-bar__actions">
+                <button type="submit" class="btn btn--secondary">
+                    <x-icon name="search" size="16" />
+                    {{ __('cases.search_submit') }}
+                </button>
+                @if ($q !== '' || $status !== null)
+                    <a href="{{ route('cases.index') }}" class="btn btn--ghost">{{ __('ui.actions.reset') }}</a>
+                @endif
+            </div>
+        </form>
+
+        <section class="card">
+            @if ($cases->isEmpty())
+                @if ($q !== '' || $status !== null)
+                    <x-panel.empty-state
+                        icon="search"
+                        :title="__('ui.states.no_results')"
+                        :text="__('cases.empty')"
+                    />
+                @else
+                    <x-panel.empty-state
+                        icon="clipboard-check"
+                        :title="__('cases.empty')"
+                        :text="__('cases.index_hint')"
+                        :action-route="auth()->user()->can('create', App\Models\DiagnosisCase::class) ? route('cases.create') : null"
+                        :action-label="auth()->user()->can('create', App\Models\DiagnosisCase::class) ? __('cases.create') : null"
+                    />
+                @endif
+            @else
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>{{ __('cases.column_location') }}</th>
+                                <th>{{ __('cases.column_symptoms') }}</th>
+                                <th>{{ __('cases.column_recommendation') }}</th>
+                                <th>{{ __('cases.column_status') }}</th>
+                                <th>{{ __('cases.column_created') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($cases as $case)
+                                <tr>
+                                    <td>
+                                        <a href="{{ route('cases.show', $case) }}" class="table__primary">
+                                            {{ $case->location }}
+                                        </a>
+                                        @if ($case->contractor_phone)
+                                            <span class="table__muted">{{ $case->contractor_phone }}</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="inline-row space-top-xs">
+                                            @foreach ($case->symptoms ?? [] as $symptom)
+                                                <span class="badge badge--neutral badge--plain">
+                                                    {{ __('cases.symptoms.'.$symptom) }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if ($case->latestRecommendation)
+                                            <x-ui.badge
+                                                :status="$case->latestRecommendation->status"
+                                                :label="__('cases.rec_status.'.$case->latestRecommendation->status)"
+                                            />
+                                        @else
+                                            <span class="table__muted">&ndash;</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <x-ui.badge :status="$case->status" :label="__('cases.status.'.$case->status)" />
+                                    </td>
+                                    <td class="table__muted">{{ \App\Support\Time::display($case->created_at) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
+
+                @if ($cases->hasPages())
+                    <div class="pagination">
+                        <p>
+                            {{ __('panel.table.showing', [
+                                'from' => $cases->firstItem(),
+                                'to' => $cases->lastItem(),
+                                'total' => $cases->total(),
+                            ]) }}
+                        </p>
+                        {{ $cases->links() }}
+                    </div>
+                @endif
             @endif
-
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <form method="GET" action="{{ route('cases.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
-                        <div>
-                            <x-input-label for="case-search" :value="__('cases.search_label')" />
-                            <x-text-input id="case-search" class="block mt-1 w-full sm:w-64" type="search" name="q"
-                                          :value="$q" placeholder="{{ __('cases.search_placeholder') }}" />
-                        </div>
-                        <div>
-                            <x-input-label for="case-status" :value="__('cases.filter_status')" />
-                            <select id="case-status" name="status"
-                                    class="block mt-1 w-full sm:w-48 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                                <option value="">{{ __('cases.filter_all') }}</option>
-                                @foreach ($statuses as $value)
-                                    <option value="{{ $value }}" {{ $status === $value ? 'selected' : '' }}>
-                                        {{ __('cases.status.'.$value) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <x-primary-button class="mt-1">{{ __('cases.search_submit') }}</x-primary-button>
-                        </div>
-                    </form>
-
-                    @can('create', App\Models\DiagnosisCase::class)
-                        <a href="{{ route('cases.create') }}" class="btn btn--primary inline-flex items-center">
-                            {{ __('cases.create') }}
-                        </a>
-                    @endcan
-                </div>
-            </div>
-
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <p class="text-sm text-gray-500 mb-4">{{ __('cases.index_hint') }}</p>
-
-                    @if ($cases->isEmpty())
-                        <p class="text-sm text-gray-600">{{ __('cases.empty') }}</p>
-                    @else
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
-                                <thead>
-                                    <tr class="text-left text-gray-500 border-b">
-                                        <th class="py-2">{{ __('cases.column_location') }}</th>
-                                        <th class="py-2">{{ __('cases.column_symptoms') }}</th>
-                                        <th class="py-2">{{ __('cases.column_recommendation') }}</th>
-                                        <th class="py-2">{{ __('cases.column_status') }}</th>
-                                        <th class="py-2">{{ __('cases.column_created') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($cases as $case)
-                                        <tr class="border-b last:border-0">
-                                            <td class="py-3">
-                                                <a class="font-medium text-indigo-600 hover:underline"
-                                                   href="{{ route('cases.show', $case) }}">
-                                                    {{ $case->location }}
-                                                </a>
-                                                @if ($case->contractor_phone)
-                                                    <div class="text-gray-500">{{ $case->contractor_phone }}</div>
-                                                @endif
-                                            </td>
-                                            <td class="py-3">
-                                                <div class="flex flex-wrap gap-1">
-                                                    @foreach ($case->symptoms ?? [] as $symptom)
-                                                        <span class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-                                                            {{ __('cases.symptoms.'.$symptom) }}
-                                                        </span>
-                                                    @endforeach
-                                                </div>
-                                            </td>
-                                            <td class="py-3">
-                                                @if ($case->latestRecommendation)
-                                                    <span class="rounded px-2 py-0.5 text-xs
-                                                        @switch($case->latestRecommendation->status)
-                                                            @case('approved') bg-green-100 text-green-800 @break
-                                                            @case('sent') bg-blue-100 text-blue-800 @break
-                                                            @case('pending_approval') bg-amber-100 text-amber-800 @break
-                                                            @default bg-gray-100 text-gray-700
-                                                        @endswitch">
-                                                        {{ __('cases.rec_status.'.$case->latestRecommendation->status) }}
-                                                    </span>
-                                                @else
-                                                    <span class="text-gray-400">—</span>
-                                                @endif
-                                            </td>
-                                            <td class="py-3">{{ __('cases.status.'.$case->status) }}</td>
-                                            <td class="py-3 text-gray-500">{{ \App\Support\Time::display($case->created_at) }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="mt-4">
-                            {{ $cases->links() }}
-                        </div>
-                    @endif
-                </div>
-            </div>
-
-        </div>
+        </section>
     </div>
-</x-app-layout>
+@endsection

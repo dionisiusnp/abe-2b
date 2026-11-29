@@ -80,7 +80,7 @@ class ProfileTest extends TestCase
         $user->assignRole('member');
 
         $this->actingAs($user)
-            ->delete('/profile', ['password' => 'password'])
+            ->delete('/profile', ['password' => 'password', '_confirmed' => '1'])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/');
 
@@ -95,7 +95,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)
             ->from('/profile')
-            ->delete('/profile', ['password' => 'wrong-password'])
+            ->delete('/profile', ['password' => 'wrong-password', '_confirmed' => '1'])
             ->assertSessionHasErrorsIn('userDeletion', 'password')
             ->assertRedirect('/profile');
 

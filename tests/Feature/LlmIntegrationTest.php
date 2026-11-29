@@ -256,7 +256,7 @@ class LlmIntegrationTest extends TestCase
 
         // Gate Fase 2 tetap berlaku: hasil AI belum boleh dikirim.
         $this->actingAs($this->inspector)
-            ->post(route('recommendations.send', [$case, $recommendation]))
+            ->post(route('recommendations.send', [$case, $recommendation]), ['_confirmed' => '1'])
             ->assertForbidden();
     }
 
@@ -278,17 +278,17 @@ class LlmIntegrationTest extends TestCase
         $this->actingAs($this->inspector)->post(route('recommendations.ai', $case))->assertRedirect();
         $rec = $case->latestRecommendation()->firstOrFail();
 
-        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]))->assertRedirect();
+        $this->actingAs($this->inspector)->post(route('recommendations.submit', [$case, $rec]), ['_confirmed' => '1'])->assertRedirect();
         $this->assertSame(Recommendation::STATUS_PENDING, $rec->refresh()->status);
 
         $admin = User::factory()->create();
         $admin->assignRole('admin_teknis');
 
         $this->actingAs($admin)
-            ->post(route('recommendations.send', [$case, $rec]))
+            ->post(route('recommendations.send', [$case, $rec]), ['_confirmed' => '1'])
             ->assertForbidden();
 
-        $this->actingAs($admin)->post(route('recommendations.approve', [$case, $rec]))->assertRedirect();
+        $this->actingAs($admin)->post(route('recommendations.approve', [$case, $rec]), ['_confirmed' => '1'])->assertRedirect();
         $this->assertSame(Recommendation::STATUS_APPROVED, $rec->refresh()->status);
     }
 
