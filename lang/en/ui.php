@@ -74,4 +74,24 @@ return [
         'empty' => 'No data yet.',
     ],
 
+    'locale' => [
+        'label' => 'Change language',
+        'id_name' => 'Bahasa Indonesia',
+        'en_name' => 'English',
+    ],
+
+    'footer' => [
+        'developed_by' => 'Developed by',
+        'credit' => 'Aliria Tech',
+        'version' => 'Version :version',
+        'terms' => 'Terms',
+        'privacy' => 'Privacy',
+        'sla' => 'SLA',
+    ],
+
+    'auth' => [
+        'session_expired' => 'Your session has ended. Please sign in again.',
+        'already_signed_in' => 'You are already signed in.',
+    ],
+
 ];

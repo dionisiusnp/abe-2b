@@ -1775,6 +1775,14 @@ DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta    # zona tampil bila pengguna belum memil
 - **Landing (Section 4.4, `free`):** profil penyelenggara (PT. Avia Avian, Tbk), tujuan aplikasi, fitur yang tersedia, FAQ, dan CTA "Masuk" serta "Hubungi Admin". Tanpa Pricing dan Donasi. Karena `single` tidak punya tenant demo, screenshot diambil dari data demo realistis di staging.
 - **Panel:** arah visual belum ditentukan. Halaman memakai template Daftar, Detail, Form, dan Settings (Section 11.6).
 - **Dark mode:** tidak. **Font heading:** Plus Jakarta Sans. **Sumber visual:** belum ditentukan.
+- **Keputusan implementasi (Fase 5):**
+  - Font dimuat lokal dari `public/fonts/*.woff2` (paket npm `@fontsource-variable/plus-jakarta-sans` dan `@fontsource-variable/inter`), disalin oleh `scripts/copy-fonts.mjs` saat `npm run fonts|build|dev`. Tidak ada permintaan ke Google Fonts atau `fonts.bunny.net`.
+  - Tiga entry Vite terpisah: `landing.css`+`landing.js`, `auth.css`+`auth.js`, dan `panel.css`+`app.js`. Halaman publik tidak memuat aset panel; `app.css` dihapus.
+  - Header landing ada di `layouts/landing.blade.php` supaya muncul juga di halaman legal. Halaman legal dibuat per bahasa: `resources/views/landing/legal/{id,en}/{terms,privacy,sla}.blade.php` (6 berkas), isi dari `lang/*/legal.php` dan nilai deployment dari `config/legal.php`.
+  - Landing membaca teks dari `lang/*/landing.php`; semua view auth memakai `layouts/auth.blade.php` (`@extends`) dengan komponen `x-ui.auth-field`, `x-ui.auth-alert`, dan `x-ui.locale-switcher`.
+  - `SetLocale` kini berurutan: `users.locale` → awalan URL `/en` → cookie `locale` → `app.locale`. Pengalih bahasa landing memakai peta rute di `App\Support\Landing`; auth/panel memakai `/locale/{locale}`.
+  - Versi di footer dibaca dari `config('app.version')` lewat `app_version()`; nilai tidak valid jatuh ke `0.0.0` dan dicatat sekali di log.
+  - Warna `app.theme_primary`/`app.theme_accent` diterapkan sebagai override CSS variable di `layouts/partials/theme.blade.php` (hanya nilai HEX yang diterima).
 
 **Bahasa dan zona waktu (Section 14)**
 - `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=id`. Rujukan dokumen legal: `id`. Bahasa yang didukung: `id` dan `en`.

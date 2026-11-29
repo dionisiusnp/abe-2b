@@ -25,6 +25,9 @@ class EnsureNotInMaintenance
         'terms',
         'privacy',
         'sla',
+        'en.terms',
+        'en.privacy',
+        'en.sla',
         'verification.*',
         'two-factor.*',
     ];

@@ -9,18 +9,20 @@
 
         @include('layouts.partials.favicon')
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        {{-- Font lokal (Section 11.3): tidak ada permintaan ke CDN. --}}
+        <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         <!-- Scripts -->
         <script>
             window.i18n = { ui: @json(__('ui')), timezone: @json(config('app.display_timezone')), locale: @json(app()->getLocale()) };
         </script>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/panel.css', 'resources/js/app.js'])
+
+        @include('layouts.partials.theme')
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+        <div class="flex min-h-screen flex-col bg-gray-100">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -33,9 +35,11 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="flex-1">
                 {{ $slot }}
             </main>
+
+            @include('layouts.partials.panel-footer')
         </div>
     </body>
 </html>

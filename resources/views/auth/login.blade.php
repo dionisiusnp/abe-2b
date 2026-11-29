@@ -1,47 +1,51 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@extends('layouts.auth')
 
-    <form method="POST" action="{{ route('login') }}">
+@section('title', __('auth.login_title'))
+@section('subtitle', __('auth.login_subtitle'))
+
+@section('content')
+    @if (session('status'))
+        <x-ui.auth-alert type="success">{{ session('status') }}</x-ui.auth-alert>
+    @endif
+
+    <form method="POST" action="{{ route('login') }}" class="auth-form" data-once novalidate>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-ui.auth-field
+            name="email"
+            :label="__('auth.field_email')"
+            type="email"
+            :value="old('email')"
+            required
+            autofocus
+            autocomplete="username"
+        />
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <x-ui.auth-field
+            name="password"
+            :label="__('auth.field_password')"
+            type="password"
+            required
+            autocomplete="current-password"
+        />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="auth-form__row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px">
+            <label class="auth-form__check" for="remember_me" style="margin:0">
+                <input id="remember_me" type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                <span>{{ __('auth.login_remember') }}</span>
             </label>
+
+            @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}" style="font-size:13px;font-weight:500">{{ __('auth.login_forgot') }}</a>
+            @endif
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+        <div class="auth-form__actions auth-form__actions--end">
+            <button type="submit" class="btn btn--primary btn--block">{{ __('auth.login_submit') }}</button>
         </div>
     </form>
-</x-guest-layout>
+
+    <p class="auth-back">
+        <a href="{{ route('home') }}">{{ __('auth.login_back_home') }}</a>
+    </p>
+@endsection

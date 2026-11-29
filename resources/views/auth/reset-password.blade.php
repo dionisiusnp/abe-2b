@@ -1,39 +1,48 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+@extends('layouts.auth')
 
-        <!-- Password Reset Token -->
+@section('title', __('auth.reset_title'))
+@section('subtitle', __('auth.reset_subtitle'))
+
+@section('content')
+    @php($passwordMin = \App\Support\Settings::int('security.password_min'))
+
+    <form method="POST" action="{{ route('password.store') }}" class="auth-form" data-once novalidate>
+        @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-ui.auth-field
+            name="email"
+            :label="__('auth.field_email')"
+            type="email"
+            :value="old('email', $request->email)"
+            required
+            autofocus
+            autocomplete="username"
+        />
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        <x-ui.auth-field
+            name="password"
+            :label="__('auth.field_new_password')"
+            type="password"
+            :hint="__('auth.password_hint', ['min' => $passwordMin])"
+            required
+            autocomplete="new-password"
+        />
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+        <x-ui.auth-field
+            name="password_confirmation"
+            :label="__('auth.field_password_confirm')"
+            type="password"
+            required
+            autocomplete="new-password"
+        />
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
+        <div class="auth-form__actions auth-form__actions--end">
+            <button type="submit" class="btn btn--primary btn--block">{{ __('auth.reset_submit') }}</button>
         </div>
     </form>
-</x-guest-layout>
+
+    <p class="auth-back">
+        <a href="{{ route('login') }}">{{ __('auth.forgot_back') }}</a>
+    </p>
+@endsection

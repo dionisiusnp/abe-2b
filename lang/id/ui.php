@@ -74,4 +74,24 @@ return [
         'empty' => 'Belum ada data.',
     ],
 
+    'locale' => [
+        'label' => 'Ganti bahasa',
+        'id_name' => 'Bahasa Indonesia',
+        'en_name' => 'English',
+    ],
+
+    'footer' => [
+        'developed_by' => 'Dikembangkan oleh',
+        'credit' => 'Aliria Tech',
+        'version' => 'Versi :version',
+        'terms' => 'Syarat',
+        'privacy' => 'Privasi',
+        'sla' => 'SLA',
+    ],
+
+    'auth' => [
+        'session_expired' => 'Sesi Anda sudah berakhir. Silakan masuk kembali.',
+        'already_signed_in' => 'Anda sudah masuk.',
+    ],
+
 ];

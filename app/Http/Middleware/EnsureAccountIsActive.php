@@ -22,6 +22,9 @@ class EnsureAccountIsActive
         'terms',
         'privacy',
         'sla',
+        'en.terms',
+        'en.privacy',
+        'en.sla',
     ];
 
     public function handle(Request $request, Closure $next): Response

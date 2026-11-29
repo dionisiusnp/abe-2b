@@ -6,6 +6,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DiagnosisCaseController;
 use App\Http\Controllers\FirstLoginController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LlmSettingController;
 use App\Http\Controllers\MailSettingsController;
 use App\Http\Controllers\MaintenanceController;
@@ -16,14 +17,20 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Landing `free` + `single` (Section 4.4). Bahasa Inggris memakai awalan
+// `/en` (Section 14.4); Indonesia tanpa awalan.
+Route::get('/', [LandingController::class, 'home'])->name('home');
+Route::get('/en', [LandingController::class, 'home'])->name('en.home');
 
 // Section 2.5: project `single` → panel di /panel (bukan /dashboard).
 Route::get('/panel', function () {
     return view('panel');
 })->middleware(['auth', 'verified'])->name('panel');
+
+// Pengalih bahasa untuk halaman tanpa awalan URL (auth).
+Route::get('/locale/{locale}', [LandingController::class, 'updateLocale'])
+    ->middleware('throttle:30,1')
+    ->name('locale.update');
 
 // Login pertama: wajib ganti password + setujui syarat (Section 12.4).
 Route::middleware('auth')->group(function () {
@@ -32,9 +39,12 @@ Route::middleware('auth')->group(function () {
 });
 
 // Dokumen legal — wajib ada sejak layar persetujuan menautkannya (Section 12.5).
-Route::get('/terms', fn () => view('legal.terms'))->name('terms');
-Route::get('/privacy', fn () => view('legal.privacy'))->name('privacy');
-Route::get('/sla', fn () => view('legal.sla'))->name('sla');
+Route::get('/terms', [LandingController::class, 'legal'])->defaults('document', 'terms')->name('terms');
+Route::get('/privacy', [LandingController::class, 'legal'])->defaults('document', 'privacy')->name('privacy');
+Route::get('/sla', [LandingController::class, 'legal'])->defaults('document', 'sla')->name('sla');
+Route::get('/en/terms', [LandingController::class, 'legal'])->defaults('document', 'terms')->name('en.terms');
+Route::get('/en/privacy', [LandingController::class, 'legal'])->defaults('document', 'privacy')->name('en.privacy');
+Route::get('/en/sla', [LandingController::class, 'legal'])->defaults('document', 'sla')->name('en.sla');
 
 // Terima undangan (token sekali pakai, hash SHA-256, TTL 7 hari).
 Route::middleware('throttle:10,1')->group(function () {

@@ -1,0 +1,13 @@
+/*
+ * Entry CSS panel (Section 11.7). Panel memakai Tailwind (lexicon view sudah
+ * ada sejak Fase 1–4) plus primitif bersama; landing dan auth memakai CSS
+ * tulis tangan yang terpisah.
+ */
+
+@import './tokens.css';
+@import './fonts.css';
+@import './ui.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

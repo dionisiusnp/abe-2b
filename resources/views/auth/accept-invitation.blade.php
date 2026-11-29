@@ -1,74 +1,76 @@
-<x-guest-layout>
+@extends('layouts.auth')
+
+@section('card_class', 'auth-card--wide')
+@section('title', __('auth.invitation_title'))
+
+@section('content')
     @if ($error !== null || session('error'))
-        <div class="mb-4 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-            {{ session('error') ?? $error }}
-        </div>
+        <x-ui.auth-alert type="error">{{ session('error') ?? $error }}</x-ui.auth-alert>
 
-        <div class="flex items-center justify-between text-sm">
-            <a href="{{ route('login') }}" class="underline text-gray-600 hover:text-gray-900">
-                {{ __('invitation.back_to_login') }}
-            </a>
-        </div>
+        <p class="auth-back">
+            <a href="{{ route('login') }}">{{ __('invitation.back_to_login') }}</a>
+        </p>
     @else
-        <div class="mb-4">
-            <h2 class="text-lg font-semibold text-gray-900">
-                {{ __('invitation.heading') }}
-            </h2>
+        <p class="auth-card__subtitle" style="margin-top:8px">
+            {{ __('invitation.intro', [
+                'role' => $invitation->role,
+                'email' => $invitation->email,
+            ]) }}
+        </p>
 
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('invitation.intro', [
-                    'role' => $invitation->role,
-                    'email' => $invitation->email,
-                ]) }}
-            </p>
-        </div>
-
-        <form method="POST" action="{{ route('invitations.accept', ['token' => request()->route('token')]) }}">
+        <form method="POST" action="{{ route('invitations.accept', ['token' => request()->route('token')]) }}"
+              class="auth-form" data-once novalidate>
             @csrf
 
-            <!-- Nama -->
-            <div>
-                <x-input-label for="name" :value="__('invitation.name')" />
-                <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name', $invitation->user->name)" required autofocus />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
-            </div>
+            <x-ui.auth-field
+                name="name"
+                :label="__('auth.field_name')"
+                :value="old('name', $invitation->user->name)"
+                required
+                autofocus
+                autocomplete="name"
+            />
 
-            <!-- Password -->
-            <div class="mt-4">
-                <x-input-label for="password" :value="__('first_login.password')" />
-                <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
-            </div>
+            @php($passwordMin = \App\Support\Settings::int('security.password_min'))
 
-            <!-- Ulangi Password -->
-            <div class="mt-4">
-                <x-input-label for="password_confirmation" :value="__('first_login.password_confirm')" />
-                <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
-            </div>
+            <x-ui.auth-field
+                name="password"
+                :label="__('auth.field_new_password')"
+                type="password"
+                :hint="__('auth.password_hint', ['min' => $passwordMin])"
+                required
+                autocomplete="new-password"
+            />
 
-            <!-- Persetujuan Syarat (Section 12.4) -->
-            <div class="mt-4">
-                <label for="terms" class="inline-flex items-start gap-2">
-                    <input id="terms" type="checkbox" name="terms" value="1"
-                           class="mt-1 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                           {{ old('terms') ? 'checked' : '' }}>
-                    <span class="text-sm text-gray-600">
+            <x-ui.auth-field
+                name="password_confirmation"
+                :label="__('auth.field_password_confirm')"
+                type="password"
+                required
+                autocomplete="new-password"
+            />
+
+            <div class="auth-form__row" style="margin-top:16px">
+                <label class="auth-form__check" for="terms">
+                    <input id="terms" type="checkbox" name="terms" value="1" @checked(old('terms'))>
+                    <span>
                         {{ __('first_login.consent_i_agree') }}
-                        <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="underline text-indigo-600">
-                            {{ __('first_login.terms_link') }}
-                        </a>
+                        <a href="{{ route('terms') }}" target="_blank" rel="noopener">{{ __('first_login.terms_link') }}</a>
                         {{ __('first_login.consent_and') }}
-                        <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="underline text-indigo-600">
-                            {{ __('first_login.privacy_link') }}
-                        </a>.
+                        <a href="{{ route('privacy') }}" target="_blank" rel="noopener">{{ __('first_login.privacy_link') }}</a>.
                     </span>
                 </label>
-                <x-input-error :messages="$errors->get('terms')" class="mt-2" />
+                @error('terms')
+                    <p class="auth-form__error">
+                        <x-icon name="warning" size="16" />
+                        <span>{{ $message }}</span>
+                    </p>
+                @enderror
             </div>
 
-            <div class="flex items-center justify-end mt-4">
-                <x-primary-button>{{ __('invitation.submit') }}</x-primary-button>
+            <div class="auth-form__actions auth-form__actions--end">
+                <button type="submit" class="btn btn--primary btn--block">{{ __('invitation.submit') }}</button>
             </div>
         </form>
     @endif
-</x-guest-layout>
+@endsection
