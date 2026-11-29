@@ -1,4 +1,5 @@
 import './lib/dialog';
+import './lib/help';
 import './lib/panel';
 
 import Alpine from 'alpinejs';

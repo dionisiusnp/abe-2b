@@ -6,6 +6,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosisCaseController;
 use App\Http\Controllers\FirstLoginController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LlmSettingController;
@@ -86,6 +87,13 @@ Route::middleware(['auth', 'verified', 'permission:settings.manage'])->group(fun
     Route::get('/panel/settings/llm', [LlmSettingController::class, 'edit'])->name('settings.llm.edit');
     Route::patch('/panel/settings/llm', [LlmSettingController::class, 'update'])->name('settings.llm.update');
     Route::post('/panel/settings/llm/test', [LlmSettingController::class, 'test'])->name('settings.llm.test');
+});
+
+// Panduan pengguna (Section 13.7): halaman penuh, daftar JSON untuk modal,
+// dan isi satu topik. Filter permission dijalankan di controller.
+Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
+    Route::get('/panel/guides', [GuideController::class, 'index'])->name('guides.index');
+    Route::get('/panel/guides/{key}', [GuideController::class, 'show'])->name('guides.show');
 });
 
 // Pengaturan akun per pengguna (Fase 4, Section 3.2).

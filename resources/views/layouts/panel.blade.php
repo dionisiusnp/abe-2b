@@ -217,5 +217,7 @@
                 @include('layouts.partials.panel-footer')
             </div>
         </div>
+
+        @include('layouts.partials.help-widget')
     </body>
 </html>

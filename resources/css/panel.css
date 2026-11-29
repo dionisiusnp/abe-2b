@@ -137,6 +137,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 40px;
   padding: 0 8px;
   color: var(--color-text);
@@ -147,13 +149,15 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
-
 
 .panel-sidebar__brand-text {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .panel-sidebar__name {
@@ -480,7 +484,7 @@
 
 .panel-main {
   flex: 1 0 auto;
-  padding: 24px 16px 32px;
+  padding: 24px 16px 88px;
 }
 
 .panel-content {
@@ -503,6 +507,8 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: 10px 16px;
+  /* Section 13.6: tautan kanan tidak tertutup tombol panduan. */
+  padding-inline-end: calc(var(--help-size) + var(--help-offset) * 2);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1445,6 +1451,465 @@
   color: var(--color-text);
 }
 
+/* ---------------------------------------------------- Panduan pengguna */
+
+/* Tombol mengambang (Section 13.2): di atas konten, di bawah drawer. */
+.help-widget {
+  position: fixed;
+  right: var(--help-offset);
+  bottom: calc(var(--help-offset) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-help);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--help-size);
+  height: var(--help-size);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--gray-0);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.help-widget:hover {
+  background: var(--color-primary-hover);
+}
+
+.help-widget:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.help-widget__tip {
+  position: absolute;
+  right: calc(100% + 8px);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--gray-900);
+  color: var(--gray-0);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.help-widget:hover .help-widget__tip,
+.help-widget:focus-visible .help-widget__tip {
+  opacity: 1;
+}
+
+/* Modal panduan (Section 13.3): dua panel di desktop, dua langkah di mobile. */
+.help-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.help-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(21, 26, 39, .5);
+}
+
+.help-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(88vh, 720px);
+  border-radius: var(--radius-lg);
+  background: var(--gray-0);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.help-modal__head {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.help-modal__headline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.help-modal__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.help-modal__title:focus {
+  outline: none;
+}
+
+.help-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.help-modal__close:hover {
+  background: var(--gray-100);
+  color: var(--color-text);
+}
+
+.help-modal__search .input {
+  height: 40px;
+}
+
+.help-modal__body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.help-modal__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-inline-end: 1px solid var(--color-border);
+  overflow-y: auto;
+}
+
+.help-modal__group + .help-modal__group {
+  margin-top: 8px;
+}
+
+.help-modal__group-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--color-text-muted);
+}
+
+.help-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-modal__topic {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.help-modal__topic:hover {
+  background: var(--gray-50);
+}
+
+.help-modal__topic.is-active {
+  background: var(--navy-50);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.help-modal__content {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+}
+
+.help-modal__back {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.help-modal__loading,
+.help-modal__error,
+.help-modal__note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-muted);
+}
+
+.help-modal__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--danger-700);
+}
+
+.help-modal__note {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--warning-50);
+  color: var(--warning-700);
+  font-size: 13px;
+}
+
+.help-modal__empty {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-muted);
+}
+
+.help-modal__empty-hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.help-modal__empty-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.help-modal__foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--color-border);
+  background: var(--gray-50);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+/* Gulir halaman di belakang modal dikunci tanpa kehilangan posisi. */
+html.help-open,
+html.help-open body {
+  overflow: hidden;
+}
+
+/* Prosa panduan: gaya untuk hasil Str::markdown (Section 13.5). */
+.guide-prose {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text);
+}
+
+.guide-prose > :first-child {
+  margin-top: 0;
+}
+
+.guide-prose h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.guide-prose h2 {
+  margin: 24px 0 8px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.guide-prose h3 {
+  margin: 20px 0 8px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.guide-prose p {
+  margin: 0 0 12px;
+}
+
+.guide-prose ul,
+.guide-prose ol {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+}
+
+/* Tailwind base melepas penanda daftar; panduan butuh nomor dan butir. */
+.guide-prose ul {
+  list-style: disc outside;
+}
+
+.guide-prose ol {
+  list-style: decimal outside;
+}
+
+.guide-prose li + li {
+  margin-top: 4px;
+}
+
+.guide-prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.guide-prose code {
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--gray-100);
+  font-size: 13px;
+}
+
+.guide-prose pre {
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  overflow-x: auto;
+}
+
+.guide-prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.guide-prose strong {
+  font-weight: 600;
+}
+
+.guide-prose hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Halaman panduan penuh: daftar topik di kiri, isi di kanan. */
+.guide-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.guide-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-nav__group + .guide-nav__group {
+  margin-top: 16px;
+}
+
+.guide-nav__link {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.guide-nav__link:hover {
+  background: var(--gray-50);
+}
+
+.guide-nav__link[aria-current='page'] {
+  background: var(--navy-50);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+@media (min-width: 900px) {
+  .guide-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .guide-nav {
+    position: sticky;
+    top: calc(var(--topbar-h) + 16px);
+  }
+}
+
+@media (max-width: 767px) {
+  .help-modal {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .help-modal__panel {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .help-modal__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .help-modal__nav {
+    border-inline-end: 0;
+  }
+
+  .help-modal__back {
+    display: inline-flex;
+  }
+
+  .help-modal .is-hidden-mobile {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-widget,
+  .help-widget__tip {
+    transition: none;
+  }
+}
+
 /* --------------------------------------------------------------- Cetak */
 
 @media print {
@@ -1452,7 +1917,9 @@
   .panel-topbar,
   .panel-footer,
   .form-actions,
-  .help-widget {
+  .help-widget,
+  .help-modal,
+  .guide-nav {
     display: none !important;
   }
 
@@ -1462,6 +1929,10 @@
 
   .panel-main {
     padding: 0;
+  }
+
+  .guide-layout {
+    display: block;
   }
 }
 
