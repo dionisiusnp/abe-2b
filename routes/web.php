@@ -1,12 +1,18 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AiRecommendationController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DiagnosisCaseController;
 use App\Http\Controllers\FirstLoginController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LlmSettingController;
+use App\Http\Controllers\MailSettingsController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\SecuritySettingsController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,13 +46,48 @@ Route::middleware('throttle:10,1')->group(function () {
 Route::middleware(['auth', 'verified', 'permission:users.manage'])->group(function () {
     Route::get('/panel/users', [UserManagementController::class, 'index'])->name('users.index');
     Route::post('/panel/users/invitations', [UserManagementController::class, 'store'])->name('users.invite');
+    Route::get('/panel/users/{user}/edit', [UserManagementController::class, 'edit'])->name('users.edit');
+    Route::patch('/panel/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
+    Route::post('/panel/users/{user}/toggle', [UserManagementController::class, 'toggleActive'])->name('users.toggle');
+    Route::post('/panel/users/{user}/resend', [UserManagementController::class, 'resendInvitation'])->name('users.resend');
+    Route::post('/panel/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+    Route::delete('/panel/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
 });
 
-// Settings global (Fase 3 hanya Integrasi LLM; settings lain di Fase 4).
+// Settings global (Fase 3: Integrasi LLM; Fase 4: umum, keamanan, email,
+// maintenance, audit log).
 Route::middleware(['auth', 'verified', 'permission:settings.manage'])->group(function () {
+    Route::get('/panel/settings', [SettingsController::class, 'edit'])->name('settings.general.edit');
+    Route::patch('/panel/settings', [SettingsController::class, 'update'])->name('settings.general.update');
+
+    Route::get('/panel/settings/security', [SecuritySettingsController::class, 'edit'])->name('settings.security.edit');
+    Route::patch('/panel/settings/security', [SecuritySettingsController::class, 'update'])->name('settings.security.update');
+
+    Route::get('/panel/settings/mail', [MailSettingsController::class, 'edit'])->name('settings.mail.edit');
+    Route::patch('/panel/settings/mail', [MailSettingsController::class, 'update'])->name('settings.mail.update');
+    Route::post('/panel/settings/mail/test', [MailSettingsController::class, 'test'])->name('settings.mail.test');
+
+    Route::get('/panel/settings/maintenance', [MaintenanceController::class, 'edit'])->name('settings.maintenance.edit');
+    Route::patch('/panel/settings/maintenance', [MaintenanceController::class, 'update'])->name('settings.maintenance.update');
+
+    Route::get('/panel/settings/audit-log', [AuditLogController::class, 'index'])->name('settings.audit.index');
+
     Route::get('/panel/settings/llm', [LlmSettingController::class, 'edit'])->name('settings.llm.edit');
     Route::patch('/panel/settings/llm', [LlmSettingController::class, 'update'])->name('settings.llm.update');
     Route::post('/panel/settings/llm/test', [LlmSettingController::class, 'test'])->name('settings.llm.test');
+});
+
+// Pengaturan akun per pengguna (Fase 4, Section 3.2).
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/panel/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::patch('/panel/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::patch('/panel/account/preferences', [AccountController::class, 'updatePreferences'])->name('account.preferences.update');
+    Route::put('/panel/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/panel/account/two-factor', [AccountController::class, 'startTwoFactor'])->name('account.two-factor.start');
+    Route::post('/panel/account/two-factor/confirm', [AccountController::class, 'confirmTwoFactor'])->name('account.two-factor.confirm');
+    Route::delete('/panel/account/two-factor', [AccountController::class, 'disableTwoFactor'])->name('account.two-factor.disable');
+    Route::delete('/panel/account/sessions', [AccountController::class, 'revokeOtherSessions'])->name('account.sessions.revoke');
+    Route::get('/panel/account/export', [AccountController::class, 'export'])->name('account.export');
 });
 
 // Modul diagnosis kasus (Fase 2) — visibilitas: diagnoses.view;
@@ -86,8 +127,8 @@ Route::middleware(['auth', 'verified', 'permission:diagnoses.view'])->group(func
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Halaman profil Breeze lama dialihkan ke Pengaturan Akun (Fase 4).
+    Route::get('/profile', fn () => redirect()->route('account.edit'))->name('profile.edit');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 

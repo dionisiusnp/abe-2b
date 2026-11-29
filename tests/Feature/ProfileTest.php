@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,31 +11,45 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    public function test_profile_redirects_to_the_account_page(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->get('/profile');
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertRedirect(route('account.edit'));
+    }
 
-        $response->assertOk();
+    public function test_account_page_is_displayed(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('member');
+
+        $this->actingAs($user)
+            ->get(route('account.edit'))
+            ->assertOk()
+            ->assertSee(__('account.profile_heading'));
     }
 
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('member');
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
+        $this->actingAs($user)
+            ->patch(route('account.profile.update'), [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
-            ]);
-
-        $response
+            ])
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('account.edit'));
 
         $user->refresh();
 
@@ -46,17 +61,15 @@ class ProfileTest extends TestCase
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('member');
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
+        $this->actingAs($user)
+            ->patch(route('account.profile.update'), [
                 'name' => 'Test User',
                 'email' => $user->email,
-            ]);
-
-        $response
+            ])
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('account.edit'));
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
@@ -64,14 +77,10 @@ class ProfileTest extends TestCase
     public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('member');
 
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/');
 
@@ -82,15 +91,11 @@ class ProfileTest extends TestCase
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
+        $user->assignRole('member');
 
-        $response = $this
-            ->actingAs($user)
+        $this->actingAs($user)
             ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
-
-        $response
+            ->delete('/profile', ['password' => 'wrong-password'])
             ->assertSessionHasErrorsIn('userDeletion', 'password')
             ->assertRedirect('/profile');
 

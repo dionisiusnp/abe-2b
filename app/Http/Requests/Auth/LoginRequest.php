@@ -51,6 +51,17 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Akun nonaktif ditolak sebelum sesi dipakai (Fase 4, Section 7).
+        if (! $this->user()->is_active) {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.account_inactive'),
+            ]);
+        }
     }
 
     /**

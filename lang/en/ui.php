@@ -62,6 +62,7 @@ return [
         'server_text' => 'The service is having issues. Please try again later.',
         'maintenance_title' => 'Service under maintenance',
         'maintenance_text' => 'We are performing maintenance. Please come back shortly.',
+        'maintenance_retry' => 'You can try reloading this page in a few minutes.',
     ],
 
     'states' => [

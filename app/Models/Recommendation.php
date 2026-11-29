@@ -34,12 +34,16 @@ class Recommendation extends Model
     use LogsActivity, SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_PENDING = 'pending_approval';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_SENT = 'sent';
 
     /** Asal rekomendasi: dipilih manual atau diusulkan AI (Fase 3). */
     public const SOURCE_MANUAL = 'manual';
+
     public const SOURCE_AI = 'ai';
 
     /** @return array<string, string> */

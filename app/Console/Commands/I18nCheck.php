@@ -31,7 +31,7 @@ class I18nCheck extends Command
         }
 
         $this->newLine();
-        $this->error(count($this->problems). ' masalah ditemukan.');
+        $this->error(count($this->problems).' masalah ditemukan.');
 
         return self::FAILURE;
     }

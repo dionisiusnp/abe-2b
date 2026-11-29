@@ -19,8 +19,13 @@ final class Time
 
         $carbon = $dateTime instanceof Carbon ? $dateTime->copy() : Carbon::instance($dateTime);
 
+        // Zona per pengguna (Fase 4) mengalahkan zona platform; data tetap UTC.
+        $timezone = auth()->check()
+            ? auth()->user()->displayTimezone()
+            : config('app.display_timezone', 'Asia/Jakarta');
+
         return $carbon
-            ->setTimezone(config('app.display_timezone', 'Asia/Jakarta'))
+            ->setTimezone($timezone)
             ->locale(app()->getLocale())
             ->isoFormat('DD MMM YYYY, HH:mm');
     }

@@ -16,6 +16,13 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    // Verifikasi kode 2FA setelah password benar (Fase 4).
+    Route::get('two-factor-challenge', [AuthenticatedSessionController::class, 'challenge'])
+        ->name('two-factor.challenge');
+    Route::post('two-factor-challenge', [AuthenticatedSessionController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('two-factor.verify');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

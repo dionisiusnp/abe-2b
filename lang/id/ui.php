@@ -62,6 +62,7 @@ return [
         'server_text' => 'Layanan sedang bermasalah. Silakan coba lagi nanti.',
         'maintenance_title' => 'Layanan dalam pemeliharaan',
         'maintenance_text' => 'Kami sedang melakukan pemeliharaan. Silakan kembali lagi sebentar lagi.',
+        'maintenance_retry' => 'Anda bisa mencoba memuat ulang halaman ini beberapa menit lagi.',
     ],
 
     'states' => [

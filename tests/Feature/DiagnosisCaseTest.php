@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\DiagnosisCase;
+use App\Models\PaintGuideline;
+use App\Models\Recommendation;
 use App\Models\User;
 use Database\Seeders\DiagnosisChecklistSeeder;
 use Database\Seeders\PaintGuidelineSeeder;
@@ -221,8 +223,8 @@ class DiagnosisCaseTest extends TestCase
         ])->assertRedirect();
 
         $case->recommendations()->create([
-            'paint_guideline_id' => \App\Models\PaintGuideline::firstOrFail()->id,
-            'status' => \App\Models\Recommendation::STATUS_PENDING,
+            'paint_guideline_id' => PaintGuideline::firstOrFail()->id,
+            'status' => Recommendation::STATUS_PENDING,
             'created_by' => $this->inspector->id,
         ]);
 

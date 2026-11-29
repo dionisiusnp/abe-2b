@@ -8,7 +8,6 @@ use App\Models\Recommendation;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Spatie\Activitylog\Facades\Activity;
 use Symfony\Component\HttpFoundation\Response;
 

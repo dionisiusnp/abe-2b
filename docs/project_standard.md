@@ -1723,6 +1723,17 @@ DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta    # zona tampil bila pengguna belum memil
   - Foto yang dikirim ke penyedia: maksimal 3, diperkecil ke lebar 1024 px dan JPEG kualitas 75, sebagai data URL base64. Jika GD tidak tersedia atau berkas tidak terbaca, analisis tetap jalan memakai teks.
   - Pemanggilan sinkron dengan timeout 30 detik (`LLM_TIMEOUT`) dan connect timeout 10 detik. Panggilan tidak masuk queue.
   - Rekomendasi hasil AI menyimpan `source=ai`; hasil manual `source=manual`. Keduanya memakai gate approval yang sama (Fase 2).
+  - **Keputusan implementasi (Fase 4):**
+    - Settings global disimpan di tabel key-value `settings` (`key` unik, `value` teks, `type`), dibaca lewat `App\Support\Settings` dengan cache `settings.all` + memo. Urutan nilai: default kode ← `config`/`.env` ← database. Kosong berarti kembali ke config.
+    - SMTP disimpan di database (password bertipe `secret`, dienkripsi `Crypt`) dan diterapkan runtime oleh `AppServiceProvider::boot()`: `mail.default=smtp`, host/port/username/password/scheme, `mail.from`, serta `session.lifetime`. `.env` tidak ditulis — shared hosting tidak perlu izin tulis berkas.
+    - 2FA memakai TOTP penuh (`pragmarx/google2fa` + `bacon/bacon-qr-code`): QR SVG dirender lokal, `two_factor_secret` dan `two_factor_recovery_codes` dienkripsi lewat cast model, 8 kode pemulihan sekali pakai. Login berhenti di `/two-factor-challenge` selama sesi belum diverifikasi.
+    - Branding aktif: nama aplikasi, logo, dan favicon (disk `public`, folder `branding`). Warna primer/aksen disimpan sebagai nilai tetapi belum diterapkan; penerapan menunggu redesain Fase 5.
+    - Nonaktifkan user: kolom `is_active` + baris `sessions` pengguna dihapus + middleware `EnsureAccountIsActive` mengakhiri sesi yang masih hidup. Login akun nonaktif ditolak dengan pesan `auth.account_inactive`.
+    - Halaman akun `/panel/account` (profil, keamanan, 2FA, sesi, preferensi, ekspor JSON, hapus akun). `/profile` hanya mengalihkan ke halaman akun.
+    - Preferensi notifikasi (`notify_invitation`, `notify_recommendation`) disimpan dan dipakai pada pengiriman email yang sudah ada; tidak ada jenis email baru.
+    - Maintenance mode dari UI: `maintenance.enabled` + `maintenance.message`, middleware `EnsureNotInMaintenance` mengembalikan 503 kecuali superadmin, halaman legal, dan logout.
+    - Audit Log Viewer hanya baca (filter teks + jenis log, 25 baris per halaman) untuk pemegang `settings.manage`.
+    - Ditunda: CRUD master checklist/panduan, CRUD role lewat UI, dan foto profil (avatar inisial sampai redesain Fase 5).
 - **Role dan permission** (Section 2.2; role custom tidak boleh memuat `users.manage`, `settings.manage`, atau permission platform, Section 2.0):
 
 | Role | Scope | Deskripsi |

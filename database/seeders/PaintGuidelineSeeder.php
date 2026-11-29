@@ -23,13 +23,13 @@ class PaintGuidelineSeeder extends Seeder
                 ."3. Kikis area mengelupas sampai permukaan padat, lalu bersihkan debu.\n"
                 ."4. Aplikasikan primer sesuai jenis permukaan, tunggu kering total.\n"
                 ."5. Aplikasi cat dalam 2 lapis tipis — biarkan kering antar lapisan.\n"
-                ."6. Hindari mengecat saat hujan, suhu di bawah 10°C, atau permukaan lembap.",
+                .'6. Hindari mengecat saat hujan, suhu di bawah 10°C, atau permukaan lembap.',
             'body_en' => "1. Check wall moisture — must be below 18% before painting.\n"
                 ."2. Repair any seepage or leakage first.\n"
                 ."3. Scrape peeling areas down to a sound surface, then remove dust.\n"
                 ."4. Apply primer suited to the surface and let it dry completely.\n"
                 ."5. Apply paint in two thin coats — allow drying between coats.\n"
-                ."6. Avoid painting during rain, below 10°C, or on a damp surface.",
+                .'6. Avoid painting during rain, below 10°C, or on a damp surface.',
         ],
         [
             'slug' => 'moisture-mold-control',
@@ -40,13 +40,13 @@ class PaintGuidelineSeeder extends Seeder
                 ."3. Bersihkan jamur dengan larutan anti-jamur, bilas dan keringkan.\n"
                 ."4. Gunakan primer + coating anti-jamur pada area rawan.\n"
                 ."5. Pastikan ventilasi ruang memadai untuk mengurangi kelembapan.\n"
-                ."6. Periksa ulang tiap 6 bulan — jamur cepat kembali bila sumber masih ada.",
+                .'6. Periksa ulang tiap 6 bulan — jamur cepat kembali bila sumber masih ada.',
             'body_en' => "1. Locate the water source: leaking pipes, ground seepage, or condensation.\n"
                 ."2. Fix the source and let the wall dry for at least 7 days before painting.\n"
                 ."3. Clean mold with an anti-mold solution, rinse and dry.\n"
                 ."4. Use primer plus anti-mold coating on prone areas.\n"
                 ."5. Ensure adequate room ventilation to reduce humidity.\n"
-                ."6. Re-check every 6 months — mold returns quickly if the source remains.",
+                .'6. Re-check every 6 months — mold returns quickly if the source remains.',
         ],
     ];
 

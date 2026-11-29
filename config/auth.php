@@ -141,4 +141,16 @@ return [
 
     'invitation_ttl_days' => 7,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kebijakan Password
+    |--------------------------------------------------------------------------
+    |
+    | Nilai awal; superadmin bisa menaikkan lewat Pengaturan → Keamanan.
+    | Dibaca lewat App\Support\Settings agar satu sumber (Fase 4).
+    |
+    */
+
+    'password_min' => 12,
+
 ];

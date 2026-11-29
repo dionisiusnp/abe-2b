@@ -6,7 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('panel') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                        @include('layouts.partials.brand')
                     </a>
                 </div>
 
@@ -26,7 +26,7 @@
                         </x-nav-link>
                     @endcan
                     @can('settings.manage')
-                        <x-nav-link :href="route('settings.llm.edit')" :active="request()->routeIs('settings.*')">
+                        <x-nav-link :href="route('settings.general.edit')" :active="request()->routeIs('settings.*')">
                             {{ __('settings.title') }}
                         </x-nav-link>
                     @endcan
@@ -49,8 +49,12 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('profile.title') }}
+                        <x-dropdown-link :href="route('account.edit')">
+                            {{ __('account.title') }}
+                        </x-dropdown-link>
+
+                        <x-dropdown-link :href="route('account.edit').'#keamanan'">
+                            {{ __('account.security_link') }}
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -91,7 +95,7 @@
                 </x-responsive-nav-link>
             @endcan
             @can('settings.manage')
-                <x-responsive-nav-link :href="route('settings.llm.edit')" :active="request()->routeIs('settings.*')">
+                <x-responsive-nav-link :href="route('settings.general.edit')" :active="request()->routeIs('settings.*')">
                     {{ __('settings.title') }}
                 </x-responsive-nav-link>
             @endcan
@@ -105,8 +109,8 @@
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('profile.title') }}
+                <x-responsive-nav-link :href="route('account.edit')">
+                    {{ __('account.title') }}
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->

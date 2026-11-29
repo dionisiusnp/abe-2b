@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Recommendation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -10,7 +11,7 @@ class StoreRecommendationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', \App\Models\Recommendation::class) ?? false;
+        return $this->user()?->can('create', Recommendation::class) ?? false;
     }
 
     /**

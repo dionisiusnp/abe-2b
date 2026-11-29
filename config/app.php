@@ -82,6 +82,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pilihan Bahasa & Zona Waktu (Fase 4)
+    |--------------------------------------------------------------------------
+    |
+    | Daftar ini hanya untuk tampilan pengaturan; bahasa dan zona yang
+    | benar-benar dipakai tetap divalidasi di server.
+    |
+    */
+
+    'supported_locales' => ['id', 'en'],
+
+    'timezone_choices' => [
+        'Asia/Jakarta',
+        'Asia/Makassar',
+        'Asia/Jayapura',
+        'Asia/Singapore',
+        'UTC',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
