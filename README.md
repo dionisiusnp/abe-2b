@@ -2,7 +2,7 @@
 
 Aplikasi web internal untuk mencatat dan menangani kasus masalah cat di lapangan (rembes, jamur, mengelupas) milik **PT. Avia Avian, Tbk** (merek AVIA). Inspector mengisi checklist diagnosis lengkap dengan foto lokasi, admin teknis menyetujui rekomendasi sistem cat, lalu rekomendasi dikirim ke tukang sebagai PDF.
 
-> **Status build:** Fase 0 + Fase 1 + Fase 2 (`docs/plan.md`) selesai — modul diagnosis kasus berjalan: kasus multi-gejala + nomor WA tukang, foto via MediaLibrary (disk `public`), checklist baku per gejala (master seeded, kelola superadmin Fase 4), alur rekomendasi `draft → pending_approval → approved → sent` dengan gate approval di server, snapshot checklist + versi panduan pada saat pengajuan, ekspor PDF (dompdf) + tautan wa.me + tandai terkirim, audit log activitylog untuk perubahan status & ekspor, route `/panel/cases`, policy object-level, dan 61 test lulus (`php artisan test`), `i18n:check` bersih. Tampilan auth/panel masih default Breeze dan route `/` masih welcome bawaan — redesain di Fase 5. Lanjut Fase 3 setelah review. Baca `docs/plan.md` untuk daftar fase pengerjaan.
+> **Status build:** Fase 0 + Fase 1 + Fase 2 + Fase 3 (`docs/plan.md`) selesai — modul diagnosis kasus berjalan: kasus multi-gejala + nomor WA tukang, foto via MediaLibrary (disk `public`), checklist baku per gejala (master seeded, kelola superadmin Fase 4), alur rekomendasi `draft → pending_approval → approved → sent` dengan gate approval di server, snapshot checklist + versi panduan pada saat pengajuan, ekspor PDF (dompdf) + tautan wa.me + tandai terkirim, audit log activitylog untuk perubahan status & ekspor, route `/panel/cases`, policy object-level. Opsi AI (nonaktif default): halaman `Pengaturan → Integrasi LLM` (API key terenkripsi, tombol Test Connection, timeout eksplisit), analisis foto kasus menghasilkan draf rekomendasi `source=ai` yang tetap wajib disetujui admin teknis; bila AI mati atau gagal, alur manual tidak terpengaruh. 76 test lulus (`php artisan test`), `i18n:check` bersih 497 kunci. Tampilan auth/panel masih default Breeze dan route `/` masih welcome bawaan — redesain di Fase 5. Lanjut Fase 4 setelah review. Baca `docs/plan.md` untuk daftar fase pengerjaan.
 
 ## Daftar Isi
 
@@ -69,6 +69,7 @@ Rencana fitur lengkap ada di `docs/plan.md` (Fase 0–8):
 - **Media:** Spatie MediaLibrary — terpasang (Fase 0); dipakai untuk foto kasus (Fase 2)
 - **Audit:** Spatie Activitylog — terpasang (Fase 0); mencatat perubahan status rekomendasi + ekspor PDF (Fase 2)
 - **PDF:** barryvdh/laravel-dompdf — ekspor rekomendasi (Fase 2)
+- **Opsi AI:** HTTP client Laravel ke endpoint OpenAI-compatible (Fase 3); API key terenkripsi di `llm_settings`, nonaktif default, timeout 30 detik
 - **Dialog:** SweetAlert2 (dibundel via Vite, bukan CDN) — terpasang lewat `resources/js/lib/dialog.js`
 - **Frontend:** Vite 8, Tailwind CSS 3 (jalur scaffold Breeze), Laravel Vite Plugin, design tokens di `resources/css/tokens.css`
 - **Queue:** driver `database`, dijalankan lewat scheduler (`QUEUE_RUNNER=scheduler`)

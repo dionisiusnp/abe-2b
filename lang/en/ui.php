@@ -67,6 +67,8 @@ return [
     'states' => [
         'loading' => 'Loading…',
         'saving' => 'Saving…',
+        'testing' => 'Testing…',
+        'analyzing' => 'Analysing… the AI is processing photos, keep this page open.',
         'no_results' => 'No results for these filters.',
         'empty' => 'No data yet.',
     ],

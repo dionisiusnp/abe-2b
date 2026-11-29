@@ -25,6 +25,11 @@
                             {{ __('users.title') }}
                         </x-nav-link>
                     @endcan
+                    @can('settings.manage')
+                        <x-nav-link :href="route('settings.llm.edit')" :active="request()->routeIs('settings.*')">
+                            {{ __('settings.title') }}
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -83,6 +88,11 @@
             @can('users.manage')
                 <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                     {{ __('users.title') }}
+                </x-responsive-nav-link>
+            @endcan
+            @can('settings.manage')
+                <x-responsive-nav-link :href="route('settings.llm.edit')" :active="request()->routeIs('settings.*')">
+                    {{ __('settings.title') }}
                 </x-responsive-nav-link>
             @endcan
         </div>

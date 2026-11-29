@@ -1718,6 +1718,11 @@ DEFAULT_DISPLAY_TIMEZONE=Asia/Jakarta    # zona tampil bila pengguna belum memil
   - Rekomendasi sistem cat dari panduan teknis yang disimpan di aplikasi.
   - Persetujuan admin sebelum rekomendasi dikirim sebagai PDF ke tukang.
 - **Opsi AI** (lapisan tambahan, nonaktif secara default): membaca foto kasus dan mengusulkan rekomendasi dari panduan teknis. Rekomendasi tidak keluar sebelum disetujui admin. Syarat: LLM dikonfigurasi di Settings global (Section 3.3) dengan `mode: cloud`, karena shared hosting tidak menjalankan LLM lokal. Jika LLM nonaktif atau tidak terjangkau, fitur inti tetap berjalan. Langkah AI gagal dengan pesan jelas dan tidak menggantung. Hasil AI berstatus draf dan wajib disetujui staf sebelum dipakai atau dikirim.
+  - **Keputusan implementasi (Fase 3):** satu driver HTTP OpenAI-compatible (`POST {base_url}/chat/completions`, bearer token). `provider` tetap string di database (`openai`, `openrouter`, `groq`, dst) supaya provider baru bisa ditambah tanpa mengubah skema. `mode=local` tidak dibangun.
+  - Halaman `Pengaturan → Integrasi LLM` dibuat lebih awal di Fase 3 (hanya bagian LLM + tombol "Test Connection"); settings lain tetap Fase 4.
+  - Foto yang dikirim ke penyedia: maksimal 3, diperkecil ke lebar 1024 px dan JPEG kualitas 75, sebagai data URL base64. Jika GD tidak tersedia atau berkas tidak terbaca, analisis tetap jalan memakai teks.
+  - Pemanggilan sinkron dengan timeout 30 detik (`LLM_TIMEOUT`) dan connect timeout 10 detik. Panggilan tidak masuk queue.
+  - Rekomendasi hasil AI menyimpan `source=ai`; hasil manual `source=manual`. Keduanya memakai gate approval yang sama (Fase 2).
 - **Role dan permission** (Section 2.2; role custom tidak boleh memuat `users.manage`, `settings.manage`, atau permission platform, Section 2.0):
 
 | Role | Scope | Deskripsi |

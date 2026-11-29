@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\AiRecommendationController;
 use App\Http\Controllers\DiagnosisCaseController;
 use App\Http\Controllers\FirstLoginController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\LlmSettingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\UserManagementController;
@@ -40,6 +42,13 @@ Route::middleware(['auth', 'verified', 'permission:users.manage'])->group(functi
     Route::post('/panel/users/invitations', [UserManagementController::class, 'store'])->name('users.invite');
 });
 
+// Settings global (Fase 3 hanya Integrasi LLM; settings lain di Fase 4).
+Route::middleware(['auth', 'verified', 'permission:settings.manage'])->group(function () {
+    Route::get('/panel/settings/llm', [LlmSettingController::class, 'edit'])->name('settings.llm.edit');
+    Route::patch('/panel/settings/llm', [LlmSettingController::class, 'update'])->name('settings.llm.update');
+    Route::post('/panel/settings/llm/test', [LlmSettingController::class, 'test'])->name('settings.llm.test');
+});
+
 // Modul diagnosis kasus (Fase 2) — visibilitas: diagnoses.view;
 // pengisian: diagnoses.manage; approval: diagnoses.approve (dicek juga
 // di policy per object, Section 8).
@@ -59,6 +68,10 @@ Route::middleware(['auth', 'verified', 'permission:diagnoses.view'])->group(func
 
     Route::middleware('permission:diagnoses.manage')->group(function () {
         Route::post('/panel/cases/{case}/recommendations', [RecommendationController::class, 'store'])->name('recommendations.store');
+
+        // Opsi AI (Fase 3): hasil usulan selalu draft.
+        Route::post('/panel/cases/{case}/recommendations/ai', [AiRecommendationController::class, 'suggest'])
+            ->name('recommendations.ai');
     });
 
     // {recommendation} wajib milik {case} (scoped binding).

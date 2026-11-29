@@ -19,6 +19,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'paint_guideline_id',
     'paint_guideline_version_id',
     'status',
+    'source',
     'checklist_snapshot',
     'notes',
     'review_note',
@@ -37,6 +38,10 @@ class Recommendation extends Model
     public const STATUS_APPROVED = 'approved';
     public const STATUS_SENT = 'sent';
 
+    /** Asal rekomendasi: dipilih manual atau diusulkan AI (Fase 3). */
+    public const SOURCE_MANUAL = 'manual';
+    public const SOURCE_AI = 'ai';
+
     /** @return array<string, string> */
     protected function casts(): array
     {
@@ -50,7 +55,7 @@ class Recommendation extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['status', 'paint_guideline_version_id'])
+            ->logOnly(['status', 'paint_guideline_version_id', 'source'])
             ->logOnlyDirty();
     }
 

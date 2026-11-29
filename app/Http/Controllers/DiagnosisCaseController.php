@@ -6,6 +6,7 @@ use App\Http\Requests\SaveChecklistAnswersRequest;
 use App\Http\Requests\StoreDiagnosisCaseRequest;
 use App\Models\DiagnosisCase;
 use App\Models\DiagnosisChecklistAnswer;
+use App\Models\LlmSetting;
 use App\Models\PaintGuideline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +78,7 @@ class DiagnosisCaseController extends Controller
 
         $answers = $case->checklistAnswers()->get()->keyBy('checklist_item_id');
         $items = $case->checklistItems();
+        $llm = LlmSetting::instance();
 
         return view('cases.show', [
             'case' => $case,
@@ -86,6 +88,8 @@ class DiagnosisCaseController extends Controller
             'latestRecommendation' => $case->latestRecommendation,
             'photos' => $case->getMedia(config('cases.photo_collection')),
             'canManage' => $request->user()->can('manage', $case),
+            'aiAvailable' => $llm->isAvailable(),
+            'aiReason' => $llm->unavailableReason(),
             ...$this->formData(),
         ]);
     }

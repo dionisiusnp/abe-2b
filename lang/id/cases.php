@@ -170,4 +170,21 @@ return [
         'footer' => 'PT. Avia Avian — dokumen dihasilkan sistem Diagnosis Masalah Cat.',
     ],
 
+    'ai' => [
+        'heading' => 'Analisis dengan AI',
+        'hint' => 'AI membaca foto dan jawaban checklist, lalu mengusulkan panduan dan catatan sebagai draf. Draf tetap harus diajukan dan disetujui admin teknis.',
+        'action' => 'Analisis dengan AI',
+        'action_hint' => 'Mengirim maksimal :count foto ke penyedia LLM. Proses bisa memakan waktu beberapa detik.',
+        'draft_badge' => 'Usulan AI',
+        'unavailable_inactive' => 'Opsi AI sedang dimatikan. Aktifkan di Pengaturan → Integrasi LLM.',
+        'unavailable_missing_key' => 'Opsi AI belum punya API key yang terbaca. Isi di Pengaturan → Integrasi LLM.',
+        'unavailable_missing_model' => 'Nama model AI belum diisi. Lengkapi di Pengaturan → Integrasi LLM.',
+        'unavailable_unsupported_provider' => 'Penyedia AI belum didukung. Periksa Pengaturan → Integrasi LLM.',
+        'checklist_required' => 'Isi checklist terlebih dahulu supaya AI punya konteks.',
+        'failed' => 'Analisis AI gagal: :reason. Isi rekomendasi secara manual.',
+        'toasts' => [
+            'created' => 'Usulan AI disimpan sebagai draf dengan panduan :guideline. Periksa sebelum diajukan.',
+        ],
+    ],
+
 ];

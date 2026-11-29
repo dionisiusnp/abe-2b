@@ -67,6 +67,8 @@ return [
     'states' => [
         'loading' => 'Memuat…',
         'saving' => 'Menyimpan…',
+        'testing' => 'Menguji…',
+        'analyzing' => 'Menganalisis… AI memproses foto, jangan tutup halaman.',
         'no_results' => 'Tidak ada hasil untuk filter ini.',
         'empty' => 'Belum ada data.',
     ],

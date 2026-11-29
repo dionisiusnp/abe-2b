@@ -308,10 +308,50 @@ function bindConfirmForms(root = document) {
     });
 }
 
+/**
+ * Form panjang (mis. panggilan LLM) → tombol jadi nonaktif dan teks
+ * berganti status memuat, supaya tidak diklik dua kali (Section 11.6).
+ */
+function bindPendingForms(root = document) {
+    root.querySelectorAll('form[data-pending-form]').forEach((form) => {
+        if (form.dataset.pendingBound === '1') {
+            return;
+        }
+        form.dataset.pendingBound = '1';
+
+        form.addEventListener('submit', () => {
+            const button = form.querySelector('button[type="submit"]');
+
+            if (!button || button.disabled) {
+                return;
+            }
+
+            const label = button.dataset.pendingLabel ?? t('ui.states.loading');
+
+            button.dataset.originalLabel = button.textContent;
+            button.textContent = label;
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+
+            // Kembalikan tombol bila server merespons dengan halaman yang sama
+            // lewat bfcache (tombol kembali aktif).
+            window.addEventListener('pageshow', () => {
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                button.textContent = button.dataset.originalLabel ?? button.textContent;
+            }, { once: true });
+        });
+    });
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => bindConfirmForms());
+    document.addEventListener('DOMContentLoaded', () => {
+        bindConfirmForms();
+        bindPendingForms();
+    });
 } else {
     bindConfirmForms();
+    bindPendingForms();
 }
 
 window.dialog = { confirmAction, promptText, toast, errorDialog, infoDialog };

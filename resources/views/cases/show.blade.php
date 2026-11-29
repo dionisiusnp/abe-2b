@@ -207,6 +207,11 @@
                                 @endswitch">
                                 {{ __('cases.rec_status.'.$latest->status) }}
                             </span>
+                            @if ($latest->source === App\Models\Recommendation::SOURCE_AI)
+                                <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
+                                    {{ __('cases.ai.draft_badge') }}
+                                </span>
+                            @endif
                         @endif
                     </div>
 
@@ -398,6 +403,31 @@
                             </form>
                         @endif
                     @endif
+
+                    <!-- Usulan AI (Fase 3) — hasil selalu draft -->
+                    @can('create', App\Models\Recommendation::class)
+                        @if ($aiAvailable && ($latest === null || $latest->status === App\Models\Recommendation::STATUS_SENT))
+                            <div class="border-t border-gray-100 pt-4 space-y-2">
+                                <h4 class="text-sm font-semibold text-gray-800">{{ __('cases.ai.heading') }}</h4>
+                                <p class="text-sm text-gray-600">{{ __('cases.ai.hint') }}</p>
+                                <form method="POST" action="{{ route('recommendations.ai', $case) }}"
+                                      data-pending-form="1">
+                                    @csrf
+                                    <button type="submit" class="btn btn--secondary"
+                                            data-pending-label="{{ __('ui.states.analyzing') }}">
+                                        {{ __('cases.ai.action') }}
+                                    </button>
+                                    <p class="mt-1 text-xs text-gray-500">
+                                        {{ __('cases.ai.action_hint', ['count' => config('llm.max_photos')]) }}
+                                    </p>
+                                </form>
+                            </div>
+                        @elseif (! $aiAvailable && auth()->user()->can('settings.manage'))
+                            <p class="text-xs text-gray-500">
+                                {{ __('cases.ai.unavailable_'.($aiReason ?? 'inactive')) }}
+                            </p>
+                        @endif
+                    @endcan
 
                     <!-- Buat rekomendasi baru -->
                     @if ($canCreateRec)
