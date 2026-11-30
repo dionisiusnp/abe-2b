@@ -40,6 +40,13 @@ class DemoAccountsSeeder extends Seeder
             'env' => 'DEMO_ADMIN_TEKNIS_PASSWORD',
             'fallback' => 'Teknis-Kuat-2026!',
         ],
+        [
+            'email' => 'member@example.test',
+            'name' => 'Anggota Tim',
+            'role' => 'member',
+            'env' => 'DEMO_MEMBER_PASSWORD',
+            'fallback' => 'Member-Kuat-2026!',
+        ],
     ];
 
     public function run(): void

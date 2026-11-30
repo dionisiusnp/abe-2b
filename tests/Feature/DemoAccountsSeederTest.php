@@ -16,18 +16,21 @@ class DemoAccountsSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_creates_inspector_and_technical_admin_accounts(): void
+    public function test_it_creates_inspector_technical_admin_and_member_accounts(): void
     {
         $this->seed(DemoAccountsSeeder::class);
 
         $inspector = User::where('email', 'inspector@example.test')->first();
         $technical = User::where('email', 'admin.teknis@example.test')->first();
+        $member = User::where('email', 'member@example.test')->first();
 
         $this->assertNotNull($inspector);
         $this->assertNotNull($technical);
+        $this->assertNotNull($member);
 
         $this->assertTrue($inspector->hasRole('inspector'));
         $this->assertTrue($technical->hasRole('admin_teknis'));
+        $this->assertTrue($member->hasRole('member'));
 
         $this->assertTrue($inspector->can('diagnoses.manage'));
         $this->assertFalse($inspector->can('diagnoses.approve'));
@@ -35,7 +38,13 @@ class DemoAccountsSeederTest extends TestCase
         $this->assertTrue($technical->can('diagnoses.approve'));
         $this->assertFalse($technical->can('diagnoses.manage'));
 
-        foreach ([$inspector, $technical] as $user) {
+        // Role member hanya membaca: satu permission, tanpa hak menulis
+        // dan tanpa hak menyetujui.
+        $this->assertTrue($member->can('diagnoses.view'));
+        $this->assertFalse($member->can('diagnoses.manage'));
+        $this->assertFalse($member->can('diagnoses.approve'));
+
+        foreach ([$inspector, $technical, $member] as $user) {
             $this->assertTrue($user->is_active);
             $this->assertFalse($user->must_change_password);
             $this->assertNotNull($user->terms_accepted_at);
@@ -49,21 +58,31 @@ class DemoAccountsSeederTest extends TestCase
     {
         $this->seed(DemoAccountsSeeder::class);
 
-        $this->post('/login', [
-            'email' => 'inspector@example.test',
-            'password' => 'Inspektur-Kuat-2026!',
-        ])->assertRedirect(route('panel'));
+        $credentials = [
+            ['inspector@example.test', 'Inspektur-Kuat-2026!'],
+            ['admin.teknis@example.test', 'Teknis-Kuat-2026!'],
+            ['member@example.test', 'Member-Kuat-2026!'],
+        ];
 
-        $this->assertAuthenticated();
+        foreach ($credentials as [$email, $password]) {
+            $this->post('/login', ['email' => $email, 'password' => $password])
+                ->assertRedirect(route('panel'));
 
-        auth()->logout();
+            $this->assertAuthenticated();
 
-        $this->post('/login', [
-            'email' => 'admin.teknis@example.test',
-            'password' => 'Teknis-Kuat-2026!',
-        ])->assertRedirect(route('panel'));
+            auth()->logout();
+        }
+    }
 
-        $this->assertAuthenticated();
+    public function test_member_can_read_cases_but_cannot_write(): void
+    {
+        $this->seed(DemoAccountsSeeder::class);
+
+        $member = User::where('email', 'member@example.test')->first();
+
+        $this->actingAs($member)->get(route('cases.index'))->assertOk();
+        $this->actingAs($member)->get(route('cases.create'))->assertForbidden();
+        $this->actingAs($member)->post(route('cases.store'), [])->assertForbidden();
     }
 
     public function test_running_it_twice_does_not_duplicate_accounts(): void
@@ -71,7 +90,7 @@ class DemoAccountsSeederTest extends TestCase
         $this->seed(DemoAccountsSeeder::class);
         $this->seed(DemoAccountsSeeder::class);
 
-        $this->assertSame(2, User::count());
+        $this->assertSame(3, User::count());
     }
 
     public function test_it_refuses_to_run_in_production(): void

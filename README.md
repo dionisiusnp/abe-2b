@@ -250,10 +250,9 @@ php artisan db:seed --class=DemoAccountsSeeder
 |---|---|---|---|
 | `inspector` | `inspector@example.test` | `Inspektur-Kuat-2026!` | buat/isi kasus dan checklist, susun draf rekomendasi |
 | `admin_teknis` | `admin.teknis@example.test` | `Teknis-Kuat-2026!` | lihat kasus, setujui/tolak rekomendasi yang diajukan |
+| `member` | `member@example.test` | `Member-Kuat-2026!` | hanya membaca kasus dan rekomendasi; tidak dapat membuat atau mengubah apa pun |
 
-Akun ini **tidak** memegang `users.manage` maupun `settings.manage` — keduanya hanya untuk superadmin. Seeder menolak berjalan bila `APP_ENV=production`, dan kata sandinya bisa ditimpa lewat `DEMO_INSPECTOR_PASSWORD` / `DEMO_ADMIN_TEKNIS_PASSWORD` di `.env`. Akun superadmin tetap dibuat oleh `SuperadminSeeder` dari `SUPERADMIN_*`.
-
-Contoh lain yang perlu diuji: `member` (hanya `diagnoses.view`) belum punya akun demo — tambahkan sendiri lewat **Pengguna** di panel, atau ubah role salah satu akun demo setelah seeder selesai.
+Akun ini **tidak** memegang `users.manage` maupun `settings.manage` — keduanya hanya untuk superadmin. `member` sengaja hanya memegang `diagnoses.view`, sehingga tombol tambah/ubah kasus tidak dirender dan rute tulis tetap menolak di server (403), bukan sekadar disembunyikan. Seeder menolak berjalan bila `APP_ENV=production`, dan kata sandinya bisa ditimpa lewat `DEMO_INSPECTOR_PASSWORD` / `DEMO_ADMIN_TEKNIS_PASSWORD` / `DEMO_MEMBER_PASSWORD` di `.env`. Akun superadmin tetap dibuat oleh `SuperadminSeeder` dari `SUPERADMIN_*`.
 
 ### 4. Build aset frontend
 
