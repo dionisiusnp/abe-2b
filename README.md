@@ -238,6 +238,23 @@ php artisan migrate
 
 Seeder superadmin (`SuperadminSeeder`, membaca `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD`), seeder role/permission, seeder checklist baku, dan seeder panduan teknis sudah ada — dijalankan otomatis lewat `php artisan migrate --seed` dan idempoten (aman dijalankan ulang).
 
+### 3a. Akun uji untuk pengembangan
+
+`DatabaseSeeder` sengaja tidak membuat akun contoh (project `single` tanpa registrasi mandiri, dan produksi tidak boleh punya akun berkata sandi yang tertulis di repo). Untuk menguji alur per role, jalankan seeder akun demo secara terpisah:
+
+```bash
+php artisan db:seed --class=DemoAccountsSeeder
+```
+
+| Peran | Email | Kata sandi | Bisa |
+|---|---|---|---|
+| `inspector` | `inspector@example.test` | `Inspektur-Kuat-2026!` | buat/isi kasus dan checklist, susun draf rekomendasi |
+| `admin_teknis` | `admin.teknis@example.test` | `Teknis-Kuat-2026!` | lihat kasus, setujui/tolak rekomendasi yang diajukan |
+
+Akun ini **tidak** memegang `users.manage` maupun `settings.manage` — keduanya hanya untuk superadmin. Seeder menolak berjalan bila `APP_ENV=production`, dan kata sandinya bisa ditimpa lewat `DEMO_INSPECTOR_PASSWORD` / `DEMO_ADMIN_TEKNIS_PASSWORD` di `.env`. Akun superadmin tetap dibuat oleh `SuperadminSeeder` dari `SUPERADMIN_*`.
+
+Contoh lain yang perlu diuji: `member` (hanya `diagnoses.view`) belum punya akun demo — tambahkan sendiri lewat **Pengguna** di panel, atau ubah role salah satu akun demo setelah seeder selesai.
+
 ### 4. Build aset frontend
 
 ```bash
@@ -273,6 +290,7 @@ Atau satu perintah (serve + queue worker + log tail): `composer dev`.
 | `php artisan queue:work --stop-when-empty` | Proses satu batch antrian (otomatis dipicu scheduler) |
 | `php artisan schedule:run` | Jalankan scheduler (di produksi dipanggil cron tiap menit) |
 | `php artisan storage:link` | Buat symlink storage publik (wajib untuk foto kasus — sudah dijalankan lokal) |
+| `php artisan db:seed --class=DemoAccountsSeeder` | Buat akun uji `inspector` dan `admin_teknis` (hanya non-produksi) |
 
 ## Struktur Dokumen
 
