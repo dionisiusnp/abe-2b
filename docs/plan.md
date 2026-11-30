@@ -152,6 +152,7 @@ Tambahan hardening yang dikerjakan di fase ini (tidak ada di daftar asli, tetapi
 - [x] Perintah preflight `php artisan deploy:check [--production]`.
 - [x] Dokumen langkah deploy cPanel: `docs/deployment.md`.
 - [x] Uji `config:cache` + `route:cache` + `view:cache` berhasil, lalu `optimize:clear`.
+- [x] Halaman galat berdesain untuk 403, 404, 419, 429, 500, dan 503 (Section 11.7): satu layout `errors/layout.blade.php` dengan entry CSS sendiri (`errors.css`), judul dan saran tindakan per kode status, sakelar bahasa, `noindex`, serta tautan legal di footer. `EnsureNotInMaintenance` memakai view yang sama supaya mode pemeliharaan tidak lagi tampil berbeda. Diuji di `ErrorPageTest`.
 
 ---
 

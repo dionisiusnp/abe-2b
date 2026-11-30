@@ -6,13 +6,15 @@ export default defineConfig({
         laravel({
             input: [
                 // Satu entry per permukaan (Section 11.7): landing tidak memuat
-                // aset auth/panel, dan sebaliknya.
+                // aset auth/panel, dan sebaliknya. Halaman galat memakai entry
+                // sendiri supaya tetap tampil walau CSS lain bermasalah.
                 'resources/css/landing.css',
                 'resources/js/landing.js',
                 'resources/css/auth.css',
                 'resources/js/auth.js',
                 'resources/css/panel.css',
                 'resources/js/app.js',
+                'resources/css/errors.css',
             ],
             refresh: true,
         }),

@@ -63,6 +63,13 @@ return [
         'maintenance_title' => 'Service under maintenance',
         'maintenance_text' => 'We are performing maintenance. Please come back shortly.',
         'maintenance_retry' => 'You can try reloading this page in a few minutes.',
+        'back_home' => 'Back to home',
+        'open_panel' => 'Open panel',
+        'session_expired_title' => 'Your session has expired',
+        'session_expired_text' => 'This page expired because it was idle for too long. Sign in again to continue.',
+        'too_many_title' => 'Too many requests',
+        'too_many_text' => 'You sent too many requests in a short time. Wait a moment and try again.',
+        'contact_support' => 'If the problem persists, contact :email.',
     ],
 
     'states' => [

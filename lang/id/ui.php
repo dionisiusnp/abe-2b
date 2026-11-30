@@ -63,6 +63,13 @@ return [
         'maintenance_title' => 'Layanan dalam pemeliharaan',
         'maintenance_text' => 'Kami sedang melakukan pemeliharaan. Silakan kembali lagi sebentar lagi.',
         'maintenance_retry' => 'Anda bisa mencoba memuat ulang halaman ini beberapa menit lagi.',
+        'back_home' => 'Kembali ke beranda',
+        'open_panel' => 'Buka panel',
+        'session_expired_title' => 'Sesi Anda berakhir',
+        'session_expired_text' => 'Halaman ini kedaluwarsa karena terlalu lama tidak aktif. Masuk kembali untuk melanjutkan.',
+        'too_many_title' => 'Terlalu banyak permintaan',
+        'too_many_text' => 'Anda mengirim terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.',
+        'contact_support' => 'Bila masalah berlanjut, hubungi :email.',
     ],
 
     'states' => [

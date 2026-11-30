@@ -58,7 +58,7 @@ class EnsureNotInMaintenance
         }
 
         return response()
-            ->view('errors.maintenance', [
+            ->view('errors.503', [
                 'message' => Settings::string('maintenance.message'),
             ], 503);
     }
