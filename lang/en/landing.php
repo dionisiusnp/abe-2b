@@ -23,7 +23,7 @@ return [
     'hero' => [
         'eyebrow' => 'Internal tool of PT. Avia Avian',
         'title' => 'Diagnose paint problems right from the field',
-        'lead' => 'Inspectors fill in the symptom checklist, attach photos, and receive paint system recommendations from the technical guide. Every recommendation is reviewed by a technical admin before it reaches the contractor.',
+        'lead' => 'Inspectors fill in the symptom checklist, attach photos, and receive paint system recommendations from the technical guide. A technical admin reviews each recommendation before it reaches the contractor.',
         'cta_primary' => 'Sign in to the app',
         'cta_secondary' => 'Contact Admin',
         'note' => 'Accounts are created by an admin. There is no self-registration.',
@@ -54,7 +54,7 @@ return [
     'features' => [
         'eyebrow' => 'Features',
         'title' => 'What the app covers',
-        'lead' => 'Four core tasks, from filling the form in the field to a recommendation sent to the contractor.',
+        'lead' => 'Six core tasks, from filling the form in the field to a recommendation sent to the contractor.',
         'items' => [
             [
                 'icon' => 'clipboard-check',

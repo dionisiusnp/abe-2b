@@ -118,6 +118,17 @@ svg {
   padding-block: 64px;
 }
 
+/* Judul section tidak tertutup header sticky saat tautan jangkar diklik. */
+.section[id] {
+  scroll-margin-top: calc(var(--header-h-landing-mobile) + 16px);
+}
+
+@media (min-width: 768px) {
+  .section[id] {
+    scroll-margin-top: calc(var(--header-h-landing) + 24px);
+  }
+}
+
 @media (min-width: 1024px) {
   .section {
     padding-block: 96px;
@@ -131,6 +142,11 @@ svg {
 .section__head {
   max-width: var(--container-prose);
   margin-bottom: 48px;
+}
+
+.section__head--center {
+  margin-inline: auto;
+  text-align: center;
 }
 
 .eyebrow {
@@ -147,6 +163,7 @@ svg {
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .section__lead {
@@ -154,6 +171,7 @@ svg {
   color: var(--color-text-muted);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 /* ------------------------------------------------------------------- Tombol */
@@ -208,6 +226,15 @@ svg {
 
 .btn--ghost:hover {
   background: var(--gray-100);
+}
+
+.btn--ghost-inverse {
+  background: transparent;
+  color: var(--gray-0);
+}
+
+.btn--ghost-inverse:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .btn--inverse {
@@ -314,10 +341,6 @@ svg {
   .site-header__actions {
     display: flex;
   }
-
-  .site-header__toggle {
-    display: none;
-  }
 }
 
 .site-header__toggle {
@@ -336,6 +359,12 @@ svg {
 .site-header__toggle svg {
   width: 24px;
   height: 24px;
+}
+
+@media (min-width: 1024px) {
+  .site-header__toggle {
+    display: none;
+  }
 }
 
 .site-drawer {
@@ -421,6 +450,7 @@ svg {
 
 .hero {
   padding-block: 48px 64px;
+  background: linear-gradient(180deg, var(--navy-50) 0%, var(--gray-0) 92%);
 }
 
 @media (min-width: 1024px) {
@@ -448,6 +478,7 @@ svg {
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .hero__lead {
@@ -456,6 +487,7 @@ svg {
   color: var(--color-text-muted);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .hero__actions {
@@ -626,7 +658,7 @@ svg {
 .trust {
   display: grid;
   gap: 12px;
-  margin: 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -677,6 +709,13 @@ svg {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--gray-0);
+  transition: border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.feature-card:hover {
+  border-color: var(--navy-200);
+  box-shadow: var(--shadow-md);
 }
 
 .feature-card__icon {
@@ -712,6 +751,7 @@ svg {
 /* ------------------------------------------------------------- Cara kerja */
 
 .steps {
+  position: relative;
   display: grid;
   gap: 24px;
   margin: 0;
@@ -748,6 +788,25 @@ svg {
   font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 700;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 4px var(--gray-0);
+}
+
+@media (min-width: 1024px) {
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    width: calc(100% + 24px - 40px);
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .step:last-child::before {
+    display: none;
+  }
 }
 
 .step__title {
@@ -783,12 +842,18 @@ svg {
 }
 
 .about__text {
+  margin-top: 24px;
   color: var(--color-text-muted);
   font-size: 16px;
   line-height: 1.7;
 }
 
+.about__cta {
+  margin-top: 20px;
+}
+
 .about__panel {
+  align-self: start;
   padding: 24px;
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-accent);
@@ -842,6 +907,11 @@ svg {
   line-height: 24px;
   cursor: pointer;
   list-style: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.faq__question:hover {
+  color: var(--color-primary);
 }
 
 .faq__question::-webkit-details-marker {
@@ -872,7 +942,7 @@ svg {
 /* ---------------------------------------------------------------- CTA band */
 
 .cta-band {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--navy-900) 100%);
   color: var(--gray-0);
 }
 

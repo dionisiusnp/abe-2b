@@ -23,7 +23,7 @@ return [
     'hero' => [
         'eyebrow' => 'Alat internal PT. Avia Avian',
         'title' => 'Diagnosis masalah cat langsung dari lapangan',
-        'lead' => 'Inspector mengisi checklist gejala, melampirkan foto, dan menerima rekomendasi sistem cat dari panduan teknis. Semua rekomendasi ditinjau admin teknis sebelum dikirim ke tukang.',
+        'lead' => 'Inspector mengisi checklist gejala, melampirkan foto, dan menerima rekomendasi sistem cat dari panduan teknis. Admin teknis meninjau setiap rekomendasi sebelum dikirim ke tukang.',
         'cta_primary' => 'Masuk ke aplikasi',
         'cta_secondary' => 'Hubungi Admin',
         'note' => 'Akun dibuat oleh admin. Tidak ada pendaftaran mandiri.',
@@ -54,7 +54,7 @@ return [
     'features' => [
         'eyebrow' => 'Fitur',
         'title' => 'Yang bisa dikerjakan di aplikasi',
-        'lead' => 'Empat pekerjaan utama, dari pengisian di lapangan sampai rekomendasi yang dikirim ke tukang.',
+        'lead' => 'Enam pekerjaan utama, dari pengisian di lapangan sampai rekomendasi yang dikirim ke tukang.',
         'items' => [
             [
                 'icon' => 'clipboard-check',

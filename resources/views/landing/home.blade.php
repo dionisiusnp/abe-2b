@@ -29,7 +29,7 @@
 
                 <p class="hero__note">{{ __('landing.hero.note') }}</p>
 
-                <ul class="trust" style="margin-top:32px">
+                <ul class="trust">
                     @foreach (__('landing.hero.trust') as $item)
                         <li class="trust__item">
                             <x-icon name="check-circle" size="20" />
@@ -142,7 +142,7 @@
                     <span class="eyebrow">{{ __('landing.about.eyebrow') }}</span>
                     <h2 class="section__title">{{ __('landing.about.title') }}</h2>
 
-                    <div class="about__text" style="margin-top:24px">
+                    <div class="about__text">
                         <p>{{ __('landing.about.p1') }}</p>
                         <p>{{ __('landing.about.p2') }}</p>
                         <p>{{ __('landing.about.p3') }}</p>
@@ -158,11 +158,11 @@
                     </ul>
 
                     @if ($support)
-                        <a href="mailto:{{ $support }}" class="btn btn--secondary" style="margin-top:20px">
+                        <a href="mailto:{{ $support }}" class="btn btn--secondary about__cta">
                             {{ __('landing.about.cta') }}
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn--secondary" style="margin-top:20px">
+                        <a href="{{ route('login') }}" class="btn btn--secondary about__cta">
                             {{ __('landing.about.cta') }}
                         </a>
                     @endif
@@ -174,7 +174,7 @@
     {{-- FAQ: <details> supaya berfungsi tanpa JS --}}
     <section class="section" id="faq">
         <div class="container">
-            <div class="section__head" style="margin-inline:auto;text-align:center" data-reveal>
+            <div class="section__head section__head--center" data-reveal>
                 <span class="eyebrow">{{ __('landing.faq.eyebrow') }}</span>
                 <h2 class="section__title">{{ __('landing.faq.title') }}</h2>
             </div>
@@ -201,7 +201,7 @@
             <div class="cta-band__actions">
                 <a href="{{ route('login') }}" class="btn btn--inverse btn--lg">{{ __('landing.cta.primary') }}</a>
                 @if ($support)
-                    <a href="mailto:{{ $support }}" class="btn btn--ghost btn--lg" style="color:#fff">
+                    <a href="mailto:{{ $support }}" class="btn btn--ghost-inverse btn--lg">
                         {{ __('landing.cta.secondary') }}
                     </a>
                 @endif
