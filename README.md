@@ -254,6 +254,18 @@ php artisan db:seed --class=DemoAccountsSeeder
 
 Akun ini **tidak** memegang `users.manage` maupun `settings.manage` — keduanya hanya untuk superadmin. `member` sengaja hanya memegang `diagnoses.view`, sehingga tombol tambah/ubah kasus tidak dirender dan rute tulis tetap menolak di server (403), bukan sekadar disembunyikan. Seeder menolak berjalan bila `APP_ENV=production`, dan kata sandinya bisa ditimpa lewat `DEMO_INSPECTOR_PASSWORD` / `DEMO_ADMIN_TEKNIS_PASSWORD` / `DEMO_MEMBER_PASSWORD` di `.env`. Akun superadmin tetap dibuat oleh `SuperadminSeeder` dari `SUPERADMIN_*`.
 
+### 3b. Data prototipe untuk demo
+
+Untuk mengisi panel dengan kasus dan rekomendasi contoh (semua gejala, semua status: `draft`, `pending_approval`, `approved`, `sent`, plus satu draft hasil penolakan dengan catatan review), jalankan:
+
+```bash
+php artisan db:seed --class=PrototypeDataSeeder
+```
+
+Seeder ini menjalankan seeder dasar lebih dulu (`RolesAndPermissionsSeeder`, `SuperadminSeeder`, `DemoAccountsSeeder`, `DiagnosisChecklistSeeder`, `PaintGuidelineSeeder`), lalu menambah 10 kasus dengan tanggal tersebar, jawaban checklist, dan satu undangan yang masih menggantung (`/invitations/prototipe-undangan-2026`).
+
+Sifatnya **aditif dan idempoten**: baris dicari lewat kunci alami (`location` + `created_by`, `diagnosis_case_id` + `checklist_item_id`), jadi menjalankan ulang tidak menggandakan data dan tidak menghapus kasus buatan tangan. Rekomendasi hanya dibuat bila kasus belum punya rekomendasi. Tidak ada foto contoh (tidak ada berkas biner di repo). Seeder menolak berjalan bila `APP_ENV=production`, dan tidak dipanggil dari `DatabaseSeeder`.
+
 ### 4. Build aset frontend
 
 ```bash
@@ -290,6 +302,7 @@ Atau satu perintah (serve + queue worker + log tail): `composer dev`.
 | `php artisan schedule:run` | Jalankan scheduler (di produksi dipanggil cron tiap menit) |
 | `php artisan storage:link` | Buat symlink storage publik (wajib untuk foto kasus — sudah dijalankan lokal) |
 | `php artisan db:seed --class=DemoAccountsSeeder` | Buat akun uji `inspector` dan `admin_teknis` (hanya non-produksi) |
+| `php artisan db:seed --class=PrototypeDataSeeder` | Isi data prototipe: 10 kasus, semua status rekomendasi, undangan contoh (hanya non-produksi, aditif/idempoten) |
 
 ## Struktur Dokumen
 
